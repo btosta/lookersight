@@ -152,9 +152,11 @@ export default async function ProductReviewPage({
         </section>
       )}
 
-      <a href={`/go/${product.slug}`} rel="nofollow sponsored">
-        Get {product.name} now
-      </a>
+      {!(product.pricing?.length > 0) && (
+        <a href={`/go/${product.slug}`} rel="nofollow sponsored">
+          Get {product.name}
+        </a>
+      )}
     </article>
   );
 }
