@@ -87,7 +87,19 @@ export default async function ProductReviewPage({
                     {tier.is_popular && " (Most popular)"}
                   </td>
                   <td>{product.currency} {tier.price_per_unit.toFixed(2)}</td>
-                  <td>{product.currency} {tier.total_price.toFixed(2)}</td>
+                  <td>
+                    {tier.original_total_price != null && (
+                      <span style={{ textDecoration: "line-through", color: "#888", marginRight: 6 }}>
+                        {product.currency} {tier.original_total_price.toFixed(2)}
+                      </span>
+                    )}
+                    {product.currency} {tier.total_price.toFixed(2)}
+                    {tier.savings != null && (
+                      <span style={{ color: "#0a7a2f", marginLeft: 6 }}>
+                        (Save {product.currency} {tier.savings.toFixed(2)})
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

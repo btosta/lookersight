@@ -5,6 +5,8 @@ export type PricingTier = {
   name: string;
   price_per_unit: number;
   total_price: number;
+  original_total_price?: number;
+  savings?: number;
   is_popular?: boolean;
 };
 
