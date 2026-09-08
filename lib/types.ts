@@ -5,9 +5,55 @@ export type PricingTier = {
   name: string;
   price_per_unit: number;
   total_price: number;
+  original_price_per_unit?: number;
   original_total_price?: number;
   savings?: number;
   is_popular?: boolean;
+};
+
+/** A named ingredient with an optional editorial blurb. Older data may just be a plain string. */
+export type Ingredient = string | { name: string; description?: string };
+
+export type ScoreBreakdown = { label: string; score: number };
+
+export type FaqItem = { question: string; answer: string };
+
+export type SourceRef = { label: string; url?: string };
+
+export type RelatedProduct = { slug: string; reason: string };
+
+export type CustomerFeedback = {
+  positives?: string;
+  observations?: string;
+  complaints?: string;
+  note?: string;
+};
+
+/**
+ * Long-form review copy for a product's page. Null until that product's editorial
+ * content is written. Every field is optional so a partially-written review still
+ * renders whatever sections it has.
+ */
+export type Editorial = {
+  review_title?: string;
+  score_overall?: number;
+  score_breakdown?: ScoreBreakdown[];
+  key_findings?: string[];
+  product_type?: string;
+  form?: string;
+  /** Short comma-joined summary for the quick-overview row, e.g. "ACV, BHB Salts" — the
+   * detailed `ingredients` column may break the same items out individually. */
+  key_ingredients_summary?: string;
+  verdict_label?: string;
+  overview?: string;
+  science?: string;
+  benefits?: string[];
+  how_to_use?: string;
+  customer_feedback?: CustomerFeedback;
+  legitimacy?: string;
+  faq?: FaqItem[];
+  sources?: SourceRef[];
+  related_products?: RelatedProduct[];
 };
 
 export type Category = {
@@ -33,7 +79,7 @@ export type Product = {
   verdict: string | null;
   pros: string[];
   cons: string[];
-  ingredients: unknown | null;
+  ingredients: Ingredient[] | null;
 
   image_url: string | null;
   gallery_urls: string[];
@@ -60,6 +106,8 @@ export type Product = {
 
   seo_title: string | null;
   seo_description: string | null;
+
+  editorial: Editorial | null;
 
   created_at: string;
   updated_at: string;
