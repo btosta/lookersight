@@ -100,6 +100,18 @@ export default async function ProductReviewPage({
             </div>
           )}
 
+          {product.bonuses?.length > 0 && (
+            <div>
+              <h3>Free bonuses</h3>
+              <ul>
+                {product.bonuses.map((bonus) => (
+                  <li key={bonus}>{bonus}</li>
+                ))}
+              </ul>
+              {product.bonus_note && <p>{product.bonus_note}</p>}
+            </div>
+          )}
+
           <a href={`/go/${product.slug}`} rel="nofollow sponsored">
             Get {product.name} Today
           </a>

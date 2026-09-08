@@ -44,6 +44,9 @@ export type Product = {
   shipping_info: string | null;
   guarantee_info: string | null;
 
+  bonuses: string[];
+  bonus_note: string | null;
+
   affiliate_platform: string | null;
   affiliate_links: AffiliateLinks;
   default_affiliate_link: string | null;
