@@ -50,12 +50,24 @@ export async function generateMetadata({
   };
 }
 
+const H2 = "text-2xl font-semibold tracking-tight text-charcoal";
+const SECTION = "mt-14";
+const BODY_P = "mt-3 text-base leading-relaxed text-charcoal";
+const LIST = "mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-charcoal";
+const LINK_CLASS = "font-medium text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy";
+const TH = "py-2.5 pr-4 text-left font-semibold text-charcoal";
+const TD = "py-2.5 pr-4 text-charcoal";
+
 function renderParagraphs(text: string) {
   return text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p, i) => <p key={i}>{p}</p>);
+    .map((p, i) => (
+      <p key={i} className={BODY_P}>
+        {p}
+      </p>
+    ));
 }
 
 function Section({
@@ -70,18 +82,18 @@ function Section({
   switch (section.type) {
     case "prose":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {renderParagraphs(section.body)}
         </section>
       );
 
     case "list":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {section.intro && renderParagraphs(section.intro)}
-          <ul>
+          <ul className={LIST}>
             {section.items.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
@@ -92,136 +104,162 @@ function Section({
 
     case "checklist":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          {section.intro && <p>{section.intro}</p>}
-          {section.items.map((item, i) => (
-            <p key={i}>
-              <strong>{item.label}</strong> — {item.description}
-            </p>
-          ))}
-          {section.note && <div style={{ fontStyle: "italic" }}>{renderParagraphs(section.note)}</div>}
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          {section.intro && <p className={BODY_P}>{section.intro}</p>}
+          <div className="mt-3 space-y-3">
+            {section.items.map((item, i) => (
+              <p key={i} className="text-base leading-relaxed text-charcoal">
+                <strong className="font-semibold">{item.label}</strong> — {item.description}
+              </p>
+            ))}
+          </div>
+          {section.note && (
+            <div className="mt-3 text-sm italic leading-relaxed text-soft-gray">{renderParagraphs(section.note)}</div>
+          )}
         </section>
       );
 
     case "product_comparison_table":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
-                <th>Product</th>
-                <th>LookerSight Score</th>
-                <th>Best For</th>
-                <th>Guarantee</th>
-                <th>Starting Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {section.rows.map((row) => {
-                const name = productNames.get(row.slug);
-                if (!name) return null;
-                return (
-                  <tr key={row.slug} style={{ borderBottom: "1px solid #eee" }}>
-                    <td>
-                      <a href={`/reviews/${row.slug}`}>{name}</a>
-                    </td>
-                    <td>{row.score.toFixed(1)}</td>
-                    <td>{row.best_for}</td>
-                    <td>{row.guarantee}</td>
-                    <td>{row.starting_price}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-sand">
+                  <th className={TH}>Product</th>
+                  <th className={TH}>LookerSight Score</th>
+                  <th className={TH}>Best For</th>
+                  <th className={TH}>Guarantee</th>
+                  <th className={TH}>Starting Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {section.rows.map((row) => {
+                  const name = productNames.get(row.slug);
+                  if (!name) return null;
+                  return (
+                    <tr key={row.slug} className="border-b border-sand/70">
+                      <td className={TD}>
+                        <a href={`/reviews/${row.slug}`} className={LINK_CLASS}>
+                          {name}
+                        </a>
+                      </td>
+                      <td className={TD}>{row.score.toFixed(1)}</td>
+                      <td className={TD}>{row.best_for}</td>
+                      <td className={TD}>{row.guarantee}</td>
+                      <td className={TD}>{row.starting_price}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       );
 
     case "attribute_comparison_table":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          {section.intro && <p>{section.intro}</p>}
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
-                <th></th>
-                {section.columns.map((col) => (
-                  <th key={col}>{col}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {section.rows.map((row) => (
-                <tr key={row.attribute} style={{ borderBottom: "1px solid #eee" }}>
-                  <td>
-                    <strong>{row.attribute}</strong>
-                  </td>
-                  {row.values.map((v, i) => (
-                    <td key={i}>{v}</td>
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          {section.intro && <p className={BODY_P}>{section.intro}</p>}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[480px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-sand">
+                  <th className={TH}></th>
+                  {section.columns.map((col) => (
+                    <th key={col} className={TH}>
+                      {col}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {section.note && renderParagraphs(section.note)}
+              </thead>
+              <tbody>
+                {section.rows.map((row) => (
+                  <tr key={row.attribute} className="border-b border-sand/70">
+                    <td className={`${TD} font-medium`}>{row.attribute}</td>
+                    {row.values.map((v, i) => (
+                      <td key={i} className={TD}>
+                        {v}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {section.note && <div className="mt-4 text-sm text-soft-gray">{renderParagraphs(section.note)}</div>}
         </section>
       );
 
     case "ranked_entries":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          {section.entries.map((entry, i) => {
-            const name = productNames.get(entry.slug);
-            if (!name) return null;
-            return (
-              <div key={entry.slug}>
-                <h3>
-                  #{i + 1} — {name}
-                </h3>
-                <p>
-                  LookerSight Score: {entry.score.toFixed(1)} / 10 — {entry.verdict_label}
-                </p>
-                {renderParagraphs(entry.body)}
-                <p>
-                  <strong>Best for:</strong> {entry.best_for}
-                </p>
-                <p>
-                  <a href={`/reviews/${entry.slug}`}>Read our full {name} review →</a>
-                  {"  |  "}
-                  <a href={`/go/${entry.slug}`} rel="nofollow sponsored">
-                    Visit Official Website ↗
-                  </a>
-                </p>
-              </div>
-            );
-          })}
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <div className="mt-4 divide-y divide-sand">
+            {section.entries.map((entry, i) => {
+              const name = productNames.get(entry.slug);
+              if (!name) return null;
+              return (
+                <div key={entry.slug} className="py-8 first:pt-2">
+                  <h3 className="text-xl font-semibold text-charcoal">
+                    <span className="text-dusty-blue">#{i + 1}</span> {name}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-medium text-soft-gray">
+                    LookerSight Score: <span className="text-navy">{entry.score.toFixed(1)} / 10</span> —{" "}
+                    {entry.verdict_label}
+                  </p>
+                  {renderParagraphs(entry.body)}
+                  <p className={BODY_P}>
+                    <strong className="text-charcoal">Best for:</strong> {entry.best_for}
+                  </p>
+                  <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    <a href={`/reviews/${entry.slug}`} className={LINK_CLASS}>
+                      Read our full {name} review →
+                    </a>
+                    <a href={`/go/${entry.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                      Visit Official Website ↗
+                    </a>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </section>
       );
 
     case "faq":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          {section.items.map((item, i) => (
-            <div key={i}>
-              <h3>{item.question}</h3>
-              <p>{item.answer}</p>
-            </div>
-          ))}
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <div className="mt-3 divide-y divide-sand">
+            {section.items.map((item, i) => (
+              <div key={i} className="py-4">
+                <h3 className="text-base font-semibold text-charcoal">{item.question}</h3>
+                <p className="mt-1.5 text-base leading-relaxed text-charcoal/90">{item.answer}</p>
+              </div>
+            ))}
+          </div>
         </section>
       );
 
     case "sources":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          <ul>
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <ul className="mt-3 space-y-1.5 text-sm text-soft-gray">
             {section.items.map((source, i) => (
-              <li key={i}>{source.url ? <a href={source.url}>{source.label}</a> : source.label}</li>
+              <li key={i}>
+                {source.url ? (
+                  <a href={source.url} className={LINK_CLASS}>
+                    {source.label}
+                  </a>
+                ) : (
+                  source.label
+                )}
+              </li>
             ))}
           </ul>
         </section>
@@ -229,15 +267,18 @@ function Section({
 
     case "related_products":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          <ul>
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <ul className="mt-3 space-y-2 text-base text-charcoal">
             {section.items.map((rel) => {
               const name = productNames.get(rel.slug);
               if (!name) return null;
               return (
                 <li key={rel.slug}>
-                  <a href={`/reviews/${rel.slug}`}>{name}</a> — {rel.reason}
+                  <a href={`/reviews/${rel.slug}`} className={LINK_CLASS}>
+                    {name}
+                  </a>{" "}
+                  — {rel.reason}
                 </li>
               );
             })}
@@ -247,15 +288,17 @@ function Section({
 
     case "related_articles":
       return (
-        <section>
-          {section.heading && <h2>{section.heading}</h2>}
-          <ul>
+        <section className={SECTION}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          <ul className="mt-3 space-y-2 text-base">
             {section.items.map((rel) => {
               const title = articleTitles.get(rel.slug);
               if (!title) return null;
               return (
                 <li key={rel.slug}>
-                  <a href={`/articles/${rel.slug}`}>{rel.label ?? title}</a>
+                  <a href={`/articles/${rel.slug}`} className={LINK_CLASS}>
+                    {rel.label ?? title}
+                  </a>
                 </li>
               );
             })}
@@ -281,15 +324,21 @@ async function ListicleArticle({ article }: { article: Article }) {
   ]);
 
   return (
-    <article style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
-      {article.category && <p>{article.category.name}</p>}
-      <h1>{article.title}</h1>
-      <p>Written by LookerSight Editorial Team</p>
-      <p>
-        Last updated:{" "}
-        {new Date(article.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-      </p>
-      <p style={{ fontStyle: "italic" }}>
+    <article className="mx-auto max-w-3xl px-6 py-16">
+      {article.category && (
+        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">{article.category.name}</p>
+      )}
+      <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-charcoal md:text-4xl">
+        {article.title}
+      </h1>
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft-gray">
+        <span>Written by LookerSight Editorial Team</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Last updated {new Date(article.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+        </span>
+      </div>
+      <p className="mt-4 text-sm italic leading-relaxed text-soft-gray">
         LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
         extra cost to you.
       </p>
@@ -303,16 +352,20 @@ async function ListicleArticle({ article }: { article: Article }) {
 
 function SimpleArticle({ article }: { article: Article }) {
   return (
-    <article style={{ maxWidth: 700, margin: "0 auto", padding: 24 }}>
-      {article.category && <p>{article.category.name}</p>}
-      <h1>{article.title}</h1>
-      {article.author_name && <p>By {article.author_name}</p>}
+    <article className="mx-auto max-w-2xl px-6 py-16">
+      {article.category && (
+        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">{article.category.name}</p>
+      )}
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-charcoal md:text-4xl">{article.title}</h1>
+      {article.author_name && <p className="mt-3 text-sm text-soft-gray">By {article.author_name}</p>}
       {article.cover_image_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={article.cover_image_url} alt={article.title} style={{ maxWidth: "100%" }} />
+        <img src={article.cover_image_url} alt={article.title} className="mt-6 w-full rounded-xl" />
       )}
-      {article.excerpt && <p>{article.excerpt}</p>}
-      {article.content && <div style={{ whiteSpace: "pre-wrap" }}>{article.content}</div>}
+      {article.excerpt && <p className="mt-4 text-lg text-soft-gray">{article.excerpt}</p>}
+      {article.content && (
+        <div className="mt-6 whitespace-pre-wrap text-base leading-relaxed text-charcoal">{article.content}</div>
+      )}
     </article>
   );
 }

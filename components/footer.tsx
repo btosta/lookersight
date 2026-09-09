@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { Logo } from "./logo";
+
+const COLUMNS = [
+  {
+    heading: "Explore",
+    links: [
+      { href: "/reviews", label: "Reviews" },
+      { href: "/articles", label: "Articles" },
+      { href: "/articles/ikaria-vs-nagano-tonic", label: "Comparisons" },
+      { href: "/categories", label: "Categories" },
+    ],
+  },
+  {
+    heading: "LookerSight",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/affiliate-disclosure", label: "Affiliate Disclosure" },
+    ],
+  },
+];
+
+export function Footer() {
+  return (
+    <footer className="border-t border-sand bg-white">
+      <div className="mx-auto max-w-6xl px-6 py-14">
+        <div className="flex flex-col gap-10 md:flex-row md:justify-between">
+          <div className="max-w-xs">
+            <Logo />
+            <p className="mt-4 text-sm leading-relaxed text-soft-gray">
+              Independent reviews, comparisons and insights for smarter product decisions.
+            </p>
+          </div>
+
+          <div className="flex gap-12">
+            {COLUMNS.map((col) => (
+              <div key={col.heading}>
+                <p className="text-sm font-semibold text-charcoal">{col.heading}</p>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {col.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-soft-gray transition-colors hover:text-navy"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-3 border-t border-sand pt-6 text-xs text-soft-gray md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
+          <p>
+            LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
+            extra cost to you.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

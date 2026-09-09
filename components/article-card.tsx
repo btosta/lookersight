@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { ImagePlaceholder } from "./image-placeholder";
+import type { Article } from "@/lib/types";
+
+export function ArticleCard({ article, size = "default" }: { article: Article; size?: "default" | "large" }) {
+  const imageClass = size === "large" ? "aspect-[16/9] w-full" : "aspect-[4/3] w-full";
+
+  return (
+    <Link
+      href={`/articles/${article.slug}`}
+      className="group flex flex-col overflow-hidden rounded-xl border border-sand bg-white transition-shadow hover:shadow-md"
+    >
+      {article.cover_image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={article.cover_image_url} alt={article.title} className={`${imageClass} object-cover`} />
+      ) : (
+        <ImagePlaceholder className={imageClass} />
+      )}
+
+      <div className="flex flex-1 flex-col gap-3 p-6">
+        <h3 className={size === "large" ? "text-xl font-semibold text-charcoal" : "text-lg font-semibold text-charcoal"}>
+          {article.title}
+        </h3>
+        {article.excerpt && <p className="text-sm leading-relaxed text-soft-gray">{article.excerpt}</p>}
+        <p className="mt-auto pt-2 text-sm font-medium text-navy group-hover:underline">Read article →</p>
+      </div>
+    </Link>
+  );
+}

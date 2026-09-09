@@ -1,76 +1,126 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import type { Article, Category, Product } from "@/lib/types";
+import { CtaLink } from "@/components/button";
+import { SectionHeading } from "@/components/section-heading";
+import { Method } from "@/components/method";
+import { ProductCard } from "@/components/product-card";
+import { ArticleCard } from "@/components/article-card";
+import type { Article, Product } from "@/lib/types";
 
 export default async function Home() {
   const supabase = await createClient();
 
-  const [
-    { data: categories, error: categoriesError },
-    { data: featuredProducts, error: productsError },
-    { data: articles, error: articlesError },
-  ] = await Promise.all([
-    supabase.from("categories").select("*").order("name").returns<Category[]>(),
-    supabase
-      .from("products")
-      .select("*")
-      .eq("is_published", true)
-      .eq("is_featured", true)
-      .order("created_at", { ascending: false })
-      .limit(6)
-      .returns<Product[]>(),
-    supabase
-      .from("articles")
-      .select("*")
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(6)
-      .returns<Article[]>(),
-  ]);
+  const [{ data: featuredProducts, error: productsError }, { data: featuredArticles, error: articlesError }] =
+    await Promise.all([
+      supabase
+        .from("products")
+        .select("*, category:categories(*)")
+        .eq("is_published", true)
+        .eq("is_featured", true)
+        .order("created_at", { ascending: false })
+        .limit(4)
+        .returns<Product[]>(),
+      supabase
+        .from("articles")
+        .select("*")
+        .eq("status", "published")
+        .eq("article_type", "listicle")
+        .order("published_at", { ascending: false })
+        .limit(2)
+        .returns<Article[]>(),
+    ]);
 
-  const error = categoriesError ?? productsError ?? articlesError;
+  const error = productsError ?? articlesError;
   if (error) throw new Error(error.message);
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
-      <h1>LookerSight</h1>
-      <p>We look closer, so you can choose better.</p>
-
-      <section>
-        <h2>Categories</h2>
-        <ul>
-          {categories?.map((category) => (
-            <li key={category.id}>
-              <Link href={`/category/${category.slug}`}>{category.name}</Link>
-            </li>
-          ))}
-        </ul>
-        {categories?.length === 0 && <p>No categories yet.</p>}
+    <>
+      {/* Hero */}
+      <section className="mx-auto max-w-4xl px-6 py-24 text-center md:py-32">
+        <h1 className="text-4xl font-semibold tracking-tight text-charcoal md:text-6xl">
+          Look closer. <span className="text-navy">Choose better.</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-soft-gray">
+          Independent reviews, comparisons and insights for smarter product decisions.
+        </p>
+        <div className="mt-10 flex justify-center">
+          <CtaLink href="/reviews">Explore Reviews →</CtaLink>
+        </div>
       </section>
 
-      <section>
-        <h2>Featured products</h2>
-        <ul>
-          {featuredProducts?.map((product) => (
-            <li key={product.id}>
-              <Link href={`/reviews/${product.slug}`}>{product.name}</Link>
-            </li>
-          ))}
-        </ul>
-        {featuredProducts?.length === 0 && <p>No featured products yet.</p>}
+      {/* Philosophy */}
+      <section className="mx-auto max-w-3xl px-6 py-16 md:py-20">
+        <p className="font-serif text-2xl italic leading-snug text-charcoal md:text-3xl">
+          “Every product makes promises.
+          <br />
+          We look closer at what&rsquo;s behind them.”
+        </p>
+        <p className="mt-6 text-base leading-relaxed text-soft-gray">
+          LookerSight is an independent publication helping people make better-informed product decisions. We look
+          beyond marketing claims and examine what matters: ingredients, evidence, transparency, value, and
+          meaningful consumer considerations.
+        </p>
       </section>
 
-      <section>
-        <h2>Latest articles</h2>
-        <ul>
-          {articles?.map((article) => (
-            <li key={article.id}>
-              <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-            </li>
-          ))}
-        </ul>
-        {articles?.length === 0 && <p>No articles yet.</p>}
+      {/* The LookerSight Method */}
+      <section className="border-t border-sand bg-white py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <SectionHeading eyebrow="How we look closer" title="The LookerSight Method" align="center" />
+          <div className="mt-12">
+            <Method />
+          </div>
+        </div>
       </section>
-    </div>
+
+      {/* Featured Reviews */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <SectionHeading title="Featured Reviews" />
+        {featuredProducts && featuredProducts.length > 0 ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 text-soft-gray">No featured reviews yet.</p>
+        )}
+      </section>
+
+      {/* Featured Articles / Guides */}
+      <section className="border-t border-sand bg-white py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <SectionHeading title="Featured Articles & Guides" />
+            <Link href="/articles" className="text-sm font-medium text-navy hover:underline">
+              View all articles →
+            </Link>
+          </div>
+          {featuredArticles && featuredArticles.length > 0 ? (
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {featuredArticles.map((article) => (
+                <ArticleCard key={article.id} article={article} size="large" />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 text-soft-gray">No articles yet.</p>
+          )}
+        </div>
+      </section>
+
+      {/* Final positioning CTA */}
+      <section className="bg-navy py-20 text-center text-white">
+        <div className="mx-auto max-w-2xl px-6">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Look closer. Choose better.</h2>
+          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-white/80">
+            Product insights, reviews and comparisons built to help you decide with confidence.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <CtaLink href="/reviews" variant="outline-light">
+              Explore Reviews →
+            </CtaLink>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

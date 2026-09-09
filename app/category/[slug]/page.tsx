@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { ProductCard } from "@/components/product-card";
+import { ArticleCard } from "@/components/article-card";
+import { SectionHeading } from "@/components/section-heading";
 import type { Article, Category, Product } from "@/lib/types";
 
 async function getCategory(slug: string) {
@@ -41,7 +43,7 @@ export default async function CategoryPage({
   ] = await Promise.all([
     supabase
       .from("products")
-      .select("*")
+      .select("*, category:categories(*)")
       .eq("category_id", category.id)
       .eq("is_published", true)
       .order("created_at", { ascending: false })
@@ -59,33 +61,35 @@ export default async function CategoryPage({
   if (error) throw new Error(error.message);
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
-      <h1>{category.name}</h1>
-      {category.description && <p>{category.description}</p>}
+    <div className="mx-auto max-w-6xl px-6 py-16">
+      <SectionHeading eyebrow="Category" title={category.name} />
+      {category.description && <p className="mt-4 max-w-2xl text-soft-gray">{category.description}</p>}
 
-      <section>
-        <h2>Products</h2>
-        <ul>
-          {products?.map((product) => (
-            <li key={product.id}>
-              <Link href={`/reviews/${product.slug}`}>{product.name}</Link>
-            </li>
-          ))}
-        </ul>
-        {products?.length === 0 && <p>No products in this category yet.</p>}
-      </section>
+      <div className="mt-12">
+        <h2 className="text-xl font-semibold text-charcoal">Reviews</h2>
+        {products && products.length > 0 ? (
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-soft-gray">No products in this category yet.</p>
+        )}
+      </div>
 
-      <section>
-        <h2>Articles</h2>
-        <ul>
-          {articles?.map((article) => (
-            <li key={article.id}>
-              <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-            </li>
-          ))}
-        </ul>
-        {articles?.length === 0 && <p>No articles in this category yet.</p>}
-      </section>
+      <div className="mt-16">
+        <h2 className="text-xl font-semibold text-charcoal">Articles</h2>
+        {articles && articles.length > 0 ? (
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            {articles.map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-soft-gray">No articles in this category yet.</p>
+        )}
+      </div>
     </div>
   );
 }
