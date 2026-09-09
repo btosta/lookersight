@@ -40,12 +40,27 @@ export async function generateMetadata({
   };
 }
 
-function renderParagraphs(text: string) {
+/** Turns every "official website" mention in `text` into a link to the product's /go/ redirect. */
+function linkify(text: string, href: string) {
+  const parts = text.split(/(official website)/i);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    /^official website$/i.test(part) ? (
+      <a key={i} href={href} rel="nofollow sponsored">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
+
+function renderParagraphs(text: string, href: string) {
   return text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p, i) => <p key={i}>{p}</p>);
+    .map((p, i) => <p key={i}>{linkify(p, href)}</p>);
 }
 
 function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
@@ -87,6 +102,7 @@ function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
 
 function PricingTable({ product }: { product: Product }) {
   const hasBonuses = product.bonuses?.length > 0;
+  const officialLink = `/go/${product.slug}`;
   return (
     <>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -155,8 +171,10 @@ function PricingTable({ product }: { product: Product }) {
       </a>
 
       <p style={{ fontSize: "0.85em", color: "#666" }}>
-        Prices and availability may vary from the date of this publication. Always check the official website for
-        current pricing.
+        {linkify(
+          "Prices and availability may vary from the date of this publication. Always check the official website for current pricing.",
+          officialLink,
+        )}
       </p>
     </>
   );
@@ -164,6 +182,7 @@ function PricingTable({ product }: { product: Product }) {
 
 function ProsCons({ product }: { product: Product }) {
   if (!(product.pros?.length > 0 || product.cons?.length > 0)) return null;
+  const officialLink = `/go/${product.slug}`;
   return (
     <section style={{ display: "flex", gap: 32 }}>
       {product.pros?.length > 0 && (
@@ -171,7 +190,7 @@ function ProsCons({ product }: { product: Product }) {
           <h3>Pros</h3>
           <ul>
             {product.pros.map((pro) => (
-              <li key={pro}>{pro}</li>
+              <li key={pro}>{linkify(pro, officialLink)}</li>
             ))}
           </ul>
         </div>
@@ -181,7 +200,7 @@ function ProsCons({ product }: { product: Product }) {
           <h3>Cons</h3>
           <ul>
             {product.cons.map((con) => (
-              <li key={con}>{con}</li>
+              <li key={con}>{linkify(con, officialLink)}</li>
             ))}
           </ul>
         </div>
@@ -192,6 +211,7 @@ function ProsCons({ product }: { product: Product }) {
 
 async function RichReview({ product }: { product: Product }) {
   const e = product.editorial!;
+  const officialLink = `/go/${product.slug}`;
   const cheapestTier = product.pricing?.length
     ? product.pricing.reduce((min, t) => (t.price_per_unit < min.price_per_unit ? t : min))
     : null;
@@ -236,7 +256,7 @@ async function RichReview({ product }: { product: Product }) {
           <h2>What We Found</h2>
           <ul>
             {e.key_findings.map((finding, i) => (
-              <li key={i}>{finding}</li>
+              <li key={i}>{linkify(finding, officialLink)}</li>
             ))}
           </ul>
         </section>
@@ -305,14 +325,14 @@ async function RichReview({ product }: { product: Product }) {
       {e.overview && (
         <section>
           <h2>What Is {product.name}?</h2>
-          {renderParagraphs(e.overview)}
+          {renderParagraphs(e.overview, officialLink)}
         </section>
       )}
 
       {e.science && (
         <section>
           <h2>The Science Behind {product.name}</h2>
-          {renderParagraphs(e.science)}
+          {renderParagraphs(e.science, officialLink)}
         </section>
       )}
 
@@ -328,7 +348,7 @@ async function RichReview({ product }: { product: Product }) {
           <h2>Benefits</h2>
           <ul>
             {e.benefits.map((b, i) => (
-              <li key={i}>{b}</li>
+              <li key={i}>{linkify(b, officialLink)}</li>
             ))}
           </ul>
         </section>
@@ -337,7 +357,7 @@ async function RichReview({ product }: { product: Product }) {
       {e.how_to_use && (
         <section>
           <h2>How to Use</h2>
-          {renderParagraphs(e.how_to_use)}
+          {renderParagraphs(e.how_to_use, officialLink)}
         </section>
       )}
 
@@ -348,22 +368,22 @@ async function RichReview({ product }: { product: Product }) {
           <h2>What Customers Consistently Mention</h2>
           {e.customer_feedback.positives && (
             <p>
-              <strong>Commonly reported positives:</strong> {e.customer_feedback.positives}
+              <strong>Commonly reported positives:</strong> {linkify(e.customer_feedback.positives, officialLink)}
             </p>
           )}
           {e.customer_feedback.observations && (
             <p>
-              <strong>Common observations:</strong> {e.customer_feedback.observations}
+              <strong>Common observations:</strong> {linkify(e.customer_feedback.observations, officialLink)}
             </p>
           )}
           {e.customer_feedback.complaints && (
             <p>
-              <strong>Recurring complaints:</strong> {e.customer_feedback.complaints}
+              <strong>Recurring complaints:</strong> {linkify(e.customer_feedback.complaints, officialLink)}
             </p>
           )}
           {e.customer_feedback.note && (
             <p>
-              <em>{e.customer_feedback.note}</em>
+              <em>{linkify(e.customer_feedback.note, officialLink)}</em>
             </p>
           )}
         </section>
@@ -372,12 +392,12 @@ async function RichReview({ product }: { product: Product }) {
       {e.legitimacy && (
         <section>
           <h2>Is {product.name} Legit?</h2>
-          {renderParagraphs(e.legitimacy)}
+          {renderParagraphs(e.legitimacy, officialLink)}
         </section>
       )}
 
       {product.pricing?.length > 0 && (
-        <section>
+        <section id="pricing">
           <h2>Price &amp; Value</h2>
           <PricingTable product={product} />
         </section>
@@ -390,7 +410,7 @@ async function RichReview({ product }: { product: Product }) {
             <strong>{e.verdict_label}</strong>
           </p>
         )}
-        {product.verdict && renderParagraphs(product.verdict)}
+        {product.verdict && renderParagraphs(product.verdict, officialLink)}
         {e.score_overall != null && <p>LookerSight Score: {e.score_overall.toFixed(1)} / 10</p>}
       </section>
 
@@ -400,7 +420,7 @@ async function RichReview({ product }: { product: Product }) {
           {e.faq.map((item, i) => (
             <div key={i}>
               <h3>{item.question}</h3>
-              <p>{item.answer}</p>
+              <p>{linkify(item.answer, officialLink)}</p>
             </div>
           ))}
         </section>
@@ -438,6 +458,7 @@ async function RichReview({ product }: { product: Product }) {
 }
 
 function SimpleReview({ product }: { product: Product }) {
+  const officialLink = `/go/${product.slug}`;
   return (
     <article style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
       {product.badge && <p>{product.badge}</p>}
@@ -463,7 +484,7 @@ function SimpleReview({ product }: { product: Product }) {
       )}
 
       {product.pricing?.length > 0 && (
-        <section>
+        <section id="pricing">
           <h2>Pricing</h2>
           <PricingTable product={product} />
         </section>
@@ -472,7 +493,7 @@ function SimpleReview({ product }: { product: Product }) {
       {product.description && (
         <section>
           <h2>Overview</h2>
-          <p>{product.description}</p>
+          <p>{linkify(product.description, officialLink)}</p>
         </section>
       )}
 
@@ -488,7 +509,7 @@ function SimpleReview({ product }: { product: Product }) {
       {product.verdict && (
         <section>
           <h2>Verdict</h2>
-          <p>{product.verdict}</p>
+          <p>{linkify(product.verdict, officialLink)}</p>
         </section>
       )}
 
