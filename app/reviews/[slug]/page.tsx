@@ -270,8 +270,9 @@ async function RichReview({ product }: { product: Product }) {
               <tr style={{ borderBottom: "1px solid #eee" }}>
                 <td>Price</td>
                 <td>
-                  From {product.currency} {cheapestTier.price_per_unit.toFixed(2)}/bottle ({cheapestTier.name}{" "}
-                  package)
+                  From {product.currency} {cheapestTier.price_per_unit.toFixed(2)}/
+                  {cheapestTier.name.replace(/^\d+\s*/, "").replace(/s$/i, "").toLowerCase() || "unit"} (
+                  {cheapestTier.name} package)
                 </td>
               </tr>
             )}
