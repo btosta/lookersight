@@ -150,6 +150,11 @@ function PricingTable({ product }: { product: Product }) {
       <a href={`/go/${product.slug}`} rel="nofollow sponsored">
         Get {product.name} Today
       </a>
+
+      <p style={{ fontSize: "0.85em", color: "#666" }}>
+        Prices and availability may vary from the date of this publication. Always check the official website for
+        current pricing.
+      </p>
     </>
   );
 }
