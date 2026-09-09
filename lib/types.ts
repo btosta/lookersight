@@ -155,7 +155,7 @@ export type RelatedArticle = { slug: string; label?: string };
  */
 export type ArticleSection =
   | { type: "prose"; heading?: string; body: string }
-  | { type: "list"; heading?: string; items: string[] }
+  | { type: "list"; heading?: string; intro?: string; items: string[]; note?: string }
   | { type: "checklist"; heading?: string; intro?: string; items: ChecklistItem[]; note?: string }
   | { type: "product_comparison_table"; heading?: string; rows: ComparisonRow[] }
   | {

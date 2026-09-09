@@ -80,11 +80,13 @@ function Section({
       return (
         <section>
           {section.heading && <h2>{section.heading}</h2>}
+          {section.intro && renderParagraphs(section.intro)}
           <ul>
             {section.items.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
           </ul>
+          {section.note && renderParagraphs(section.note)}
         </section>
       );
 
@@ -98,7 +100,7 @@ function Section({
               <strong>{item.label}</strong> — {item.description}
             </p>
           ))}
-          {section.note && <p style={{ fontStyle: "italic" }}>{section.note}</p>}
+          {section.note && <div style={{ fontStyle: "italic" }}>{renderParagraphs(section.note)}</div>}
         </section>
       );
 
@@ -164,7 +166,7 @@ function Section({
               ))}
             </tbody>
           </table>
-          {section.note && <p>{section.note}</p>}
+          {section.note && renderParagraphs(section.note)}
         </section>
       );
 
