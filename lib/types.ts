@@ -140,24 +140,44 @@ export type ListicleEntry = {
   best_for: string;
 };
 
-export type MethodologyStep = { label: string; description: string };
+export type ChecklistItem = { label: string; description: string };
+
+export type AttributeRow = { attribute: string; values: string[] };
+
+export type RelatedArticle = { slug: string; label?: string };
+
+/**
+ * One block of an article's body. Articles vary too much in structure to force into one
+ * fixed shape (a plain roundup vs. an explainer with an attribute-comparison table vs. a
+ * guide, say) — so a body is an ordered list of typed blocks instead, rendered in order.
+ * Add a new block type here only when an existing one genuinely doesn't fit; prefer reusing
+ * "prose" and "checklist" for one-off sections.
+ */
+export type ArticleSection =
+  | { type: "prose"; heading?: string; body: string }
+  | { type: "list"; heading?: string; items: string[] }
+  | { type: "checklist"; heading?: string; intro?: string; items: ChecklistItem[]; note?: string }
+  | { type: "product_comparison_table"; heading?: string; rows: ComparisonRow[] }
+  | {
+      type: "attribute_comparison_table";
+      heading?: string;
+      intro?: string;
+      columns: string[];
+      rows: AttributeRow[];
+      note?: string;
+    }
+  | { type: "ranked_entries"; heading?: string; entries: ListicleEntry[] }
+  | { type: "faq"; heading?: string; items: FaqItem[] }
+  | { type: "sources"; heading?: string; items: SourceRef[] }
+  | { type: "related_products"; heading?: string; items: RelatedProduct[] }
+  | { type: "related_articles"; heading?: string; items: RelatedArticle[] };
 
 /**
  * Structured content for richer article types (listicles, comparison roundups, guides).
- * Null until an article's structured content is written; every field is optional so a
- * partially-written article still renders whatever sections it has. `entries` order is
- * the ranking order (first = #1).
+ * Null until an article's structured content is written.
  */
 export type ArticleBody = {
-  intro?: string;
-  selection_criteria?: string[];
-  comparison_table?: ComparisonRow[];
-  entries?: ListicleEntry[];
-  methodology_intro?: string;
-  methodology_steps?: MethodologyStep[];
-  methodology_note?: string;
-  faq?: FaqItem[];
-  sources?: SourceRef[];
+  sections: ArticleSection[];
 };
 
 export type Article = {

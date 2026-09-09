@@ -8,20 +8,21 @@ for (const line of readFileSync(".env.local", "utf8").split("\n")) {
 }
 const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY);
 
-const body = {
-  intro: `There are thousands of weight loss supplements on the market. Most of them make the same promises. Most of them don't hold up to scrutiny.
+const intro = `There are thousands of weight loss supplements on the market. Most of them make the same promises. Most of them don't hold up to scrutiny.
 
 We spent time reviewing 10 of the most talked-about weight management supplements of 2026 — looking closely at ingredients, clinical evidence, pricing, guarantees, and what real user feedback patterns suggest about each one.
 
-This isn't a list of everything that exists. It's a list of what we actually think is worth considering — with honest observations about who each product is best suited for, and where the limitations are.`,
-  selection_criteria: [
-    "Ingredients with published research behind them",
-    "Transparent labeling — no hiding behind proprietary blends",
-    "Money-back guarantee of at least 60 days",
-    "Available in US, CA, UK, AU, and NZ markets",
-    "Honest pricing without fabricated discounts",
-  ],
-  comparison_table: [
+This isn't a list of everything that exists. It's a list of what we actually think is worth considering — with honest observations about who each product is best suited for, and where the limitations are.`;
+
+const selection_criteria = [
+  "Ingredients with published research behind them",
+  "Transparent labeling — no hiding behind proprietary blends",
+  "Money-back guarantee of at least 60 days",
+  "Available in US, CA, UK, AU, and NZ markets",
+  "Honest pricing without fabricated discounts",
+];
+
+const comparison_table = [
     { slug: "ikaria-lean-belly-juice", score: 8.4, best_for: "Comprehensive metabolic support", guarantee: "180 days", starting_price: "$39/bottle" },
     { slug: "nagano-tonic", score: 8.3, best_for: "Stress & cortisol-driven weight gain", guarantee: "180 days", starting_price: "$39/bottle" },
     { slug: "electroslim", score: 8.3, best_for: "GLP-1 support + hydration", guarantee: "1 year", starting_price: "$33/jar" },
@@ -32,8 +33,9 @@ This isn't a list of everything that exists. It's a list of what we actually thi
     { slug: "keyslim-drops", score: 7.9, best_for: "Liquid format, three-stage approach", guarantee: "60 days", starting_price: "$49/bottle" },
     { slug: "burntide", score: 7.8, best_for: "Clean ACV + BHB formula", guarantee: "60 days", starting_price: "$49/bottle" },
     { slug: "leptozan", score: 7.6, best_for: "Mineral deficiency & thyroid support", guarantee: "90 days", starting_price: "$49/bottle" },
-  ],
-  entries: [
+];
+
+const entries = [
     {
       slug: "ikaria-lean-belly-juice",
       score: 8.4,
@@ -132,17 +134,17 @@ For someone looking for a straightforward ACV + BHB daily formula without the no
 It's the right formula for a specific situation: someone whose metabolic sluggishness has a mineral deficiency component. Results are gradual and meaningful — not dramatic or immediate.`,
       best_for: "people who suspect mineral deficiency, thyroid sluggishness, or mitochondrial inefficiency as underlying metabolic factors.",
     },
-  ],
-  methodology_intro: "Every product on this list was evaluated using the LookerSight Method:",
-  methodology_steps: [
-    { label: "Look", description: "we examined ingredient lists, labeling, formulation claims, and brand transparency." },
-    { label: "Check", description: "we reviewed available published research for each key ingredient and assessed the quality of clinical evidence behind the formula." },
-    { label: "Compare", description: "we compared ingredients, dosage forms, pricing, guarantees, and value across products in the same category." },
-    { label: "Understand", description: "we distinguished between meaningful benefits supported by evidence and marketing claims that outpace the science." },
-    { label: "Choose", description: "we gave each product an editorial score and a verdict based on the full picture — not just the marketing." },
-  ],
-  methodology_note: "We do not accept payment for product placement. Rankings reflect our editorial assessment only.",
-  faq: [
+];
+
+const methodology_steps = [
+  { label: "Look", description: "we examined ingredient lists, labeling, formulation claims, and brand transparency." },
+  { label: "Check", description: "we reviewed available published research for each key ingredient and assessed the quality of clinical evidence behind the formula." },
+  { label: "Compare", description: "we compared ingredients, dosage forms, pricing, guarantees, and value across products in the same category." },
+  { label: "Understand", description: "we distinguished between meaningful benefits supported by evidence and marketing claims that outpace the science." },
+  { label: "Choose", description: "we gave each product an editorial score and a verdict based on the full picture — not just the marketing." },
+];
+
+const faq = [
     {
       question: "How did you select these 10 products?",
       answer:
@@ -173,8 +175,9 @@ It's the right formula for a specific situation: someone whose metabolic sluggis
       answer:
         "All 10 products on this list are available in the US, CA, UK, AU, and NZ markets. Availability in other countries varies by product — check the official website of each product for current shipping information.",
     },
-  ],
-  sources: [
+];
+
+const sources = [
     { label: 'PubMed: "weight loss supplements systematic review clinical evidence"' },
     { label: 'PubMed: "GLP-1 natural compounds metabolic support"' },
     { label: 'PubMed: "Berberine AMPK glucose metabolism"' },
@@ -189,6 +192,23 @@ It's the right formula for a specific situation: someone whose metabolic sluggis
       label: 'FDA — Is It Really "FDA Approved"?',
       url: "https://www.fda.gov/consumers/consumer-updates",
     },
+];
+
+const body = {
+  sections: [
+    { type: "prose", heading: "Why This List Exists", body: intro },
+    { type: "list", heading: "Our selection criteria:", items: selection_criteria },
+    { type: "product_comparison_table", heading: "Quick Comparison", rows: comparison_table },
+    { type: "ranked_entries", entries },
+    {
+      type: "checklist",
+      heading: "How We Evaluate Supplements",
+      intro: "Every product on this list was evaluated using the LookerSight Method:",
+      items: methodology_steps,
+      note: "We do not accept payment for product placement. Rankings reflect our editorial assessment only.",
+    },
+    { type: "faq", heading: "Frequently Asked Questions", items: faq },
+    { type: "sources", heading: "Sources & References", items: sources },
   ],
 };
 

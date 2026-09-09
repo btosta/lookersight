@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import type { Article } from "@/lib/types";
+import type { Article, ArticleSection } from "@/lib/types";
 
 async function getArticle(slug: string) {
   const supabase = await createClient();
@@ -23,6 +23,17 @@ async function getProducts(slugs: string[]) {
     .in("slug", slugs)
     .eq("is_published", true);
   return new Map((data ?? []).map((p) => [p.slug, p.name]));
+}
+
+async function getArticles(slugs: string[]) {
+  if (slugs.length === 0) return new Map<string, string>();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("articles")
+    .select("slug,title")
+    .in("slug", slugs)
+    .eq("status", "published");
+  return new Map((data ?? []).map((a) => [a.slug, a.title]));
 }
 
 export async function generateMetadata({
@@ -47,47 +58,54 @@ function renderParagraphs(text: string) {
     .map((p, i) => <p key={i}>{p}</p>);
 }
 
-async function ListicleArticle({ article }: { article: Article }) {
-  const b = article.body!;
-  const slugs = new Set<string>();
-  b.comparison_table?.forEach((row) => slugs.add(row.slug));
-  b.entries?.forEach((entry) => slugs.add(entry.slug));
-  const productNames = await getProducts([...slugs]);
-
-  return (
-    <article style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
-      {article.category && <p>{article.category.name}</p>}
-      <h1>{article.title}</h1>
-      <p>Written by LookerSight Editorial Team</p>
-      <p>
-        Last updated:{" "}
-        {new Date(article.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-      </p>
-      <p style={{ fontStyle: "italic" }}>
-        LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
-        extra cost to you.
-      </p>
-
-      {b.intro && (
+function Section({
+  section,
+  productNames,
+  articleTitles,
+}: {
+  section: ArticleSection;
+  productNames: Map<string, string>;
+  articleTitles: Map<string, string>;
+}) {
+  switch (section.type) {
+    case "prose":
+      return (
         <section>
-          <h2>Why This List Exists</h2>
-          {renderParagraphs(b.intro)}
-          {b.selection_criteria && b.selection_criteria.length > 0 && (
-            <>
-              <p>Our selection criteria:</p>
-              <ul>
-                {b.selection_criteria.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            </>
-          )}
+          {section.heading && <h2>{section.heading}</h2>}
+          {renderParagraphs(section.body)}
         </section>
-      )}
+      );
 
-      {b.comparison_table && b.comparison_table.length > 0 && (
+    case "list":
+      return (
         <section>
-          <h2>Quick Comparison</h2>
+          {section.heading && <h2>{section.heading}</h2>}
+          <ul>
+            {section.items.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </section>
+      );
+
+    case "checklist":
+      return (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
+          {section.intro && <p>{section.intro}</p>}
+          {section.items.map((item, i) => (
+            <p key={i}>
+              <strong>{item.label}</strong> — {item.description}
+            </p>
+          ))}
+          {section.note && <p style={{ fontStyle: "italic" }}>{section.note}</p>}
+        </section>
+      );
+
+    case "product_comparison_table":
+      return (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
@@ -99,7 +117,7 @@ async function ListicleArticle({ article }: { article: Article }) {
               </tr>
             </thead>
             <tbody>
-              {b.comparison_table.map((row) => {
+              {section.rows.map((row) => {
                 const name = productNames.get(row.slug);
                 if (!name) return null;
                 return (
@@ -117,18 +135,51 @@ async function ListicleArticle({ article }: { article: Article }) {
             </tbody>
           </table>
         </section>
-      )}
+      );
 
-      {b.entries && b.entries.length > 0 && (
+    case "attribute_comparison_table":
+      return (
         <section>
-          {b.entries.map((entry, i) => {
+          {section.heading && <h2>{section.heading}</h2>}
+          {section.intro && <p>{section.intro}</p>}
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+                <th></th>
+                {section.columns.map((col) => (
+                  <th key={col}>{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {section.rows.map((row) => (
+                <tr key={row.attribute} style={{ borderBottom: "1px solid #eee" }}>
+                  <td>
+                    <strong>{row.attribute}</strong>
+                  </td>
+                  {row.values.map((v, i) => (
+                    <td key={i}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {section.note && <p>{section.note}</p>}
+        </section>
+      );
+
+    case "ranked_entries":
+      return (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
+          {section.entries.map((entry, i) => {
             const name = productNames.get(entry.slug);
             if (!name) return null;
             return (
               <div key={entry.slug}>
-                <h2>
+                <h3>
                   #{i + 1} — {name}
-                </h2>
+                </h3>
                 <p>
                   LookerSight Score: {entry.score.toFixed(1)} / 10 — {entry.verdict_label}
                 </p>
@@ -147,43 +198,103 @@ async function ListicleArticle({ article }: { article: Article }) {
             );
           })}
         </section>
-      )}
+      );
 
-      {(b.methodology_intro || (b.methodology_steps && b.methodology_steps.length > 0)) && (
+    case "faq":
+      return (
         <section>
-          <h2>How We Evaluate Supplements</h2>
-          {b.methodology_intro && <p>{b.methodology_intro}</p>}
-          {b.methodology_steps?.map((step, i) => (
-            <p key={i}>
-              <strong>{step.label}</strong> — {step.description}
-            </p>
-          ))}
-          {b.methodology_note && <p style={{ fontStyle: "italic" }}>{b.methodology_note}</p>}
-        </section>
-      )}
-
-      {b.faq && b.faq.length > 0 && (
-        <section>
-          <h2>Frequently Asked Questions</h2>
-          {b.faq.map((item, i) => (
+          {section.heading && <h2>{section.heading}</h2>}
+          {section.items.map((item, i) => (
             <div key={i}>
               <h3>{item.question}</h3>
               <p>{item.answer}</p>
             </div>
           ))}
         </section>
-      )}
+      );
 
-      {b.sources && b.sources.length > 0 && (
+    case "sources":
+      return (
         <section>
-          <h2>Sources &amp; References</h2>
+          {section.heading && <h2>{section.heading}</h2>}
           <ul>
-            {b.sources.map((source, i) => (
+            {section.items.map((source, i) => (
               <li key={i}>{source.url ? <a href={source.url}>{source.label}</a> : source.label}</li>
             ))}
           </ul>
         </section>
-      )}
+      );
+
+    case "related_products":
+      return (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
+          <ul>
+            {section.items.map((rel) => {
+              const name = productNames.get(rel.slug);
+              if (!name) return null;
+              return (
+                <li key={rel.slug}>
+                  <a href={`/reviews/${rel.slug}`}>{name}</a> — {rel.reason}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+
+    case "related_articles":
+      return (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
+          <ul>
+            {section.items.map((rel) => {
+              const title = articleTitles.get(rel.slug);
+              if (!title) return null;
+              return (
+                <li key={rel.slug}>
+                  <a href={`/articles/${rel.slug}`}>{rel.label ?? title}</a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+  }
+}
+
+async function ListicleArticle({ article }: { article: Article }) {
+  const sections = article.body!.sections;
+  const productSlugs = new Set<string>();
+  const articleSlugs = new Set<string>();
+  for (const s of sections) {
+    if (s.type === "product_comparison_table") s.rows.forEach((r) => productSlugs.add(r.slug));
+    if (s.type === "ranked_entries") s.entries.forEach((e) => productSlugs.add(e.slug));
+    if (s.type === "related_products") s.items.forEach((r) => productSlugs.add(r.slug));
+    if (s.type === "related_articles") s.items.forEach((r) => articleSlugs.add(r.slug));
+  }
+  const [productNames, articleTitles] = await Promise.all([
+    getProducts([...productSlugs]),
+    getArticles([...articleSlugs]),
+  ]);
+
+  return (
+    <article style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
+      {article.category && <p>{article.category.name}</p>}
+      <h1>{article.title}</h1>
+      <p>Written by LookerSight Editorial Team</p>
+      <p>
+        Last updated:{" "}
+        {new Date(article.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+      </p>
+      <p style={{ fontStyle: "italic" }}>
+        LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
+        extra cost to you.
+      </p>
+
+      {sections.map((section, i) => (
+        <Section key={i} section={section} productNames={productNames} articleTitles={articleTitles} />
+      ))}
     </article>
   );
 }
