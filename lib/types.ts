@@ -11,8 +11,12 @@ export type PricingTier = {
   is_popular?: boolean;
 };
 
-/** A named ingredient with an optional editorial blurb. Older data may just be a plain string. */
-export type Ingredient = string | { name: string; description?: string };
+/**
+ * A named ingredient with an optional editorial blurb. Older data may just be a plain string.
+ * `section` groups ingredients under a shared heading (e.g. a named formula "stage") when a
+ * product's ingredients are organized that way; omit it for a flat list.
+ */
+export type Ingredient = string | { name: string; description?: string; section?: string };
 
 export type ScoreBreakdown = { label: string; score: number };
 

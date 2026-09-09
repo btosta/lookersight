@@ -59,20 +59,28 @@ function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
       </ul>
     );
   }
+  const hasSections = ingredients.some((ing) => typeof ing !== "string" && ing.section);
+  let lastSection: string | undefined;
   return (
     <div>
-      {ingredients.map((ing, i) =>
-        typeof ing === "string" ? (
-          <p key={i}>
-            <strong>{ing}</strong>
-          </p>
-        ) : (
+      {ingredients.map((ing, i) => {
+        if (typeof ing === "string") {
+          return (
+            <p key={i}>
+              <strong>{ing}</strong>
+            </p>
+          );
+        }
+        const showSectionHeading = hasSections && ing.section !== lastSection;
+        lastSection = ing.section;
+        return (
           <div key={ing.name ?? i}>
-            <h3>{ing.name}</h3>
+            {showSectionHeading && ing.section && <h3>{ing.section}</h3>}
+            {hasSections ? <h4>{ing.name}</h4> : <h3>{ing.name}</h3>}
             {ing.description && <p>{ing.description}</p>}
           </div>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
