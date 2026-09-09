@@ -176,10 +176,18 @@ The inclusion of two patented ingredients, a coherent six-compound formula, and 
 
 If blood sugar swings, sugar cravings, or post-meal energy crashes are part of your weight management struggle — Gluco6 is addressing the right problem with the right ingredients.`;
 
+// The 6-bottle row's original was/save figures were corrected after checking the live
+// official page directly ($69/bottle was, confirmed against the $39/bottle now + $234
+// total already on file) -- the earlier $588/$354 figures from a prior bulk pass were wrong.
+const overrides = {
+  "2 Bottles": { original_price_per_unit: 138 },
+  "3 Bottles": { original_price_per_unit: 98 },
+  "6 Bottles": { original_price_per_unit: 69, original_total_price: 414, savings: 180 },
+};
+
 const { data: current } = await supabase.from("products").select("pricing").eq("slug", "gluco6").maybeSingle();
-const originalPerUnit = { "2 Bottles": 138, "3 Bottles": 98 };
 const pricing = current.pricing.map((tier) =>
-  originalPerUnit[tier.name] ? { ...tier, original_price_per_unit: originalPerUnit[tier.name] } : tier,
+  overrides[tier.name] ? { ...tier, ...overrides[tier.name] } : tier,
 );
 
 const { data, error } = await supabase
