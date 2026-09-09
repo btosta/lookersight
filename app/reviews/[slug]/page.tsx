@@ -94,7 +94,9 @@ function PricingTable({ product }: { product: Product }) {
           <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
             <th>Package</th>
             <th>Price per bottle</th>
+            <th>Was</th>
             <th>Total</th>
+            <th>Save</th>
           </tr>
         </thead>
         <tbody>
@@ -111,25 +113,18 @@ function PricingTable({ product }: { product: Product }) {
                 {tier.is_popular && " (Most popular)"}
               </td>
               <td>
-                {tier.original_price_per_unit != null && (
-                  <span style={{ textDecoration: "line-through", color: "#888", marginRight: 6 }}>
-                    {product.currency} {tier.original_price_per_unit.toFixed(2)}
-                  </span>
-                )}
                 {product.currency} {tier.price_per_unit.toFixed(2)}
               </td>
               <td>
-                {tier.original_total_price != null && (
-                  <span style={{ textDecoration: "line-through", color: "#888", marginRight: 6 }}>
-                    {product.currency} {tier.original_total_price.toFixed(2)}
-                  </span>
-                )}
+                {tier.original_price_per_unit != null
+                  ? `${product.currency} ${tier.original_price_per_unit.toFixed(2)}`
+                  : "—"}
+              </td>
+              <td>
                 {product.currency} {tier.total_price.toFixed(2)}
-                {tier.savings != null && (
-                  <span style={{ color: "#0a7a2f", marginLeft: 6 }}>
-                    (Save {product.currency} {tier.savings.toFixed(2)})
-                  </span>
-                )}
+              </td>
+              <td>
+                {tier.savings != null ? `${product.currency} ${tier.savings.toFixed(2)}` : "—"}
               </td>
             </tr>
           ))}
