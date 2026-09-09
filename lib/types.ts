@@ -122,6 +122,44 @@ export type Product = {
 export type ArticleType = "article" | "review" | "listicle" | "guide" | "news";
 export type ArticleStatus = "draft" | "published";
 
+export type ComparisonRow = {
+  /** Product slug — resolved to a name/link against the products table at render time. */
+  slug: string;
+  score: number;
+  best_for: string;
+  guarantee: string;
+  starting_price: string;
+};
+
+export type ListicleEntry = {
+  /** Product slug — resolved to a name/link against the products table at render time. */
+  slug: string;
+  score: number;
+  verdict_label: string;
+  body: string;
+  best_for: string;
+};
+
+export type MethodologyStep = { label: string; description: string };
+
+/**
+ * Structured content for richer article types (listicles, comparison roundups, guides).
+ * Null until an article's structured content is written; every field is optional so a
+ * partially-written article still renders whatever sections it has. `entries` order is
+ * the ranking order (first = #1).
+ */
+export type ArticleBody = {
+  intro?: string;
+  selection_criteria?: string[];
+  comparison_table?: ComparisonRow[];
+  entries?: ListicleEntry[];
+  methodology_intro?: string;
+  methodology_steps?: MethodologyStep[];
+  methodology_note?: string;
+  faq?: FaqItem[];
+  sources?: SourceRef[];
+};
+
 export type Article = {
   id: string;
   slug: string;
@@ -139,6 +177,8 @@ export type Article = {
 
   seo_title: string | null;
   seo_description: string | null;
+
+  body: ArticleBody | null;
 
   created_at: string;
   updated_at: string;
