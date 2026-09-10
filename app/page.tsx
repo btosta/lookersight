@@ -37,9 +37,12 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2 md:py-20">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 md:grid-cols-2 md:gap-16 md:py-14">
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-charcoal md:text-6xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">
+            Independent Reviews &amp; Consumer Intelligence
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-charcoal md:text-6xl">
             Look closer. <span className="text-navy">Choose better.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft-gray">
@@ -50,14 +53,14 @@ export default async function Home() {
           </div>
         </div>
         <div className="flex justify-center md:justify-end">
-          <div className="w-40 opacity-70 md:w-full md:opacity-100">
+          <div className="w-48 md:w-full">
             <HeroVisual />
           </div>
         </div>
       </section>
 
       {/* Philosophy */}
-      <section className="mx-auto max-w-3xl px-6 py-14 md:py-16">
+      <section className="mx-auto max-w-3xl px-6 pb-14 pt-4 md:pb-16">
         <p className="font-serif text-2xl italic leading-snug text-charcoal md:text-3xl">
           “Every product makes promises.
           <br />
