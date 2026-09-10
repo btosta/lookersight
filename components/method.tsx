@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
 const STEPS = [
   { n: "01", label: "Look", detail: "Inspect ingredients, labels, formulation and claims." },
   { n: "02", label: "Check", detail: "Examine available evidence, research and brand transparency." },
@@ -11,25 +15,64 @@ const STEPS = [
 ];
 
 /**
- * Native <details>/<summary> per step: click and keyboard (Enter/Space) both expand
- * it with zero client JS, which covers "click" and "focus" from the brief's
- * click/hover/focus model. True hover-to-expand would need a client component for
- * what's otherwise a fully static, accessible sequence -- left out as unnecessary
- * complexity for a restrained interaction.
+ * Five cards, native <details name="method-step"> per card -- sharing a `name` makes
+ * the browser enforce "only one open at a time" with zero JS (Baseline across evergreen
+ * browsers), which also gives click + keyboard activation and correct expanded-state
+ * semantics for free. The only thing that genuinely needs JS is the scroll-in reveal,
+ * so that's the only reason this is a client component; the accordion itself would work
+ * identically with JS disabled.
  */
 export function Method() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="flex flex-col divide-y divide-sand border-y border-sand md:flex-row md:divide-x md:divide-y-0">
-      {STEPS.map((step) => (
-        <details key={step.n} className="group flex-1 py-6 md:px-6 md:py-8">
-          <summary className="flex cursor-pointer list-none items-baseline gap-3 [&::-webkit-details-marker]:hidden">
-            <span className="text-sm font-medium text-dusty-blue">{step.n}</span>
-            <span className="text-lg font-semibold tracking-tight text-charcoal group-open:text-navy">
-              {step.label}
-            </span>
-          </summary>
-          <p className="mt-3 text-sm leading-relaxed text-soft-gray">{step.detail}</p>
-        </details>
+    <div ref={containerRef} className="grid gap-4 md:grid-cols-5">
+      {STEPS.map((step, i) => (
+        <div
+          key={step.n}
+          style={{ transitionDelay: visible ? `${i * 70}ms` : "0ms" }}
+          className={`transition-all duration-500 ease-out motion-reduce:transition-none ${
+            visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+          }`}
+        >
+          <details
+            name="method-step"
+            className="group rounded-2xl border border-sand bg-white p-6 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-dusty-blue/50 open:-translate-y-1 open:border-navy/30 open:bg-off-white open:shadow-md motion-reduce:transition-none"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-baseline gap-3">
+                <span className="text-sm font-medium text-dusty-blue">{step.n}</span>
+                <span className="text-lg font-semibold tracking-tight text-charcoal group-open:text-navy">
+                  {step.label}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="shrink-0 text-lg font-light text-dusty-blue transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p className="method-detail mt-3 text-sm leading-relaxed text-soft-gray">{step.detail}</p>
+          </details>
+        </div>
       ))}
     </div>
   );

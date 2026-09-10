@@ -41,3 +41,27 @@ body {
   outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
+
+/*
+ * Method card content reveal. `animation` (not `transition`) is used deliberately --
+ * it plays from its 0% keyframe whenever the element becomes part of the rendered tree,
+ * which is exactly what happens when native <details> toggles open (its content goes
+ * from not-rendered to rendered). A `transition` can't do this across a display change
+ * without extra machinery; this works in every evergreen browser with zero JS.
+ */
+@keyframes method-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .method-detail {
+    animation: method-reveal 200ms ease-out;
+  }
+}
