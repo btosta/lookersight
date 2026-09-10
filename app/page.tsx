@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { Method } from "@/components/method";
 import { ProductCard } from "@/components/product-card";
 import { ArticleCard } from "@/components/article-card";
+import { HeroVisual } from "@/components/hero-visual";
 import type { Article, Product } from "@/lib/types";
 
 export default async function Home() {
@@ -36,20 +37,27 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto max-w-4xl px-6 py-24 text-center md:py-32">
-        <h1 className="text-4xl font-semibold tracking-tight text-charcoal md:text-6xl">
-          Look closer. <span className="text-navy">Choose better.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-soft-gray">
-          Independent reviews, comparisons and insights for smarter product decisions.
-        </p>
-        <div className="mt-10 flex justify-center">
-          <CtaLink href="/reviews">Explore Reviews →</CtaLink>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2 md:py-20">
+        <div>
+          <h1 className="text-4xl font-semibold tracking-tight text-charcoal md:text-6xl">
+            Look closer. <span className="text-navy">Choose better.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft-gray">
+            Independent reviews, comparisons and insights for smarter product decisions.
+          </p>
+          <div className="mt-10">
+            <CtaLink href="/reviews">Explore Reviews →</CtaLink>
+          </div>
+        </div>
+        <div className="flex justify-center md:justify-end">
+          <div className="w-40 opacity-70 md:w-full md:opacity-100">
+            <HeroVisual />
+          </div>
         </div>
       </section>
 
       {/* Philosophy */}
-      <section className="mx-auto max-w-3xl px-6 py-16 md:py-20">
+      <section className="mx-auto max-w-3xl px-6 py-14 md:py-16">
         <p className="font-serif text-2xl italic leading-snug text-charcoal md:text-3xl">
           “Every product makes promises.
           <br />

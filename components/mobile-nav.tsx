@@ -14,7 +14,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center text-navy"
+        className="flex h-9 w-9 items-center justify-center text-white"
       >
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
           {open ? (

@@ -15,7 +15,9 @@ const COLUMNS = [
     heading: "LookerSight",
     links: [
       { href: "/about", label: "About" },
-      { href: "/affiliate-disclosure", label: "Affiliate Disclosure" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy-policy", label: "Privacy Policy" },
+      { href: "/terms-of-use", label: "Terms of Use" },
     ],
   },
 ];

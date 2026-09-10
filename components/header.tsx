@@ -6,16 +6,16 @@ import { NAV_LINKS } from "./nav-links";
 
 export function Header() {
   return (
-    <header className="relative border-b border-sand bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Logo />
+    <header className="relative bg-navy">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <Logo variant="light" />
 
         <nav className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-charcoal transition-colors hover:text-navy"
+              className="text-sm font-medium text-white/85 transition-colors hover:text-white"
             >
               {link.label}
             </Link>
@@ -23,7 +23,9 @@ export function Header() {
         </nav>
 
         <div className="hidden md:block">
-          <CtaLink href="/reviews">Explore Reviews →</CtaLink>
+          <CtaLink href="/reviews" variant="outline-light">
+            Explore Reviews →
+          </CtaLink>
         </div>
 
         <MobileNav />
