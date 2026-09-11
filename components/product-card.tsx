@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ImagePlaceholder } from "./image-placeholder";
 import type { Product } from "@/lib/types";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, reason }: { product: Product; reason?: string }) {
   const score = product.editorial?.score_overall;
   const finding = product.editorial?.key_findings?.[0];
 
@@ -34,11 +34,18 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        {finding && (
+        {reason ? (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-soft-gray">What we found</p>
-            <p className="mt-1 text-sm leading-relaxed text-charcoal">{finding}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-soft-gray">If you're comparing</p>
+            <p className="mt-1 text-sm leading-relaxed text-charcoal">{reason}</p>
           </div>
+        ) : (
+          finding && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-soft-gray">What we found</p>
+              <p className="mt-1 text-sm leading-relaxed text-charcoal">{finding}</p>
+            </div>
+          )
         )}
 
         <p className="mt-auto pt-2 text-sm font-medium text-navy group-hover:underline">Read full review →</p>

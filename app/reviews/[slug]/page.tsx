@@ -2,6 +2,18 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import type { Ingredient, PricingTier, Product } from "@/lib/types";
+import { ReviewHero } from "@/components/review/hero";
+import { FindingsGrid } from "@/components/review/findings";
+import { QuickOverview } from "@/components/review/quick-overview";
+import { OverviewSection, EvidenceSection, BenefitsGrid, HowToUseSection } from "@/components/review/sections";
+import { IngredientAnalysis } from "@/components/review/ingredients";
+import { ProsConsSection, CustomerFeedbackSection, LegitimacyCheck } from "@/components/review/feedback";
+import { PriceValue } from "@/components/review/price-value";
+import { Verdict } from "@/components/review/verdict";
+import { FAQAccordion } from "@/components/review/faq";
+import { Sources } from "@/components/review/sources";
+import { RelatedProducts, RelatedArticlesSection } from "@/components/review/related";
+import { ReviewCTA } from "@/components/review/cta";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
@@ -12,17 +24,6 @@ async function getProduct(slug: string) {
     .eq("is_published", true)
     .maybeSingle<Product>();
   return data;
-}
-
-async function getRelatedProducts(slugs: string[]) {
-  if (slugs.length === 0) return new Map<string, string>();
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("products")
-    .select("slug,name")
-    .in("slug", slugs)
-    .eq("is_published", true);
-  return new Map((data ?? []).map((p) => [p.slug, p.name]));
 }
 
 export async function generateMetadata({
@@ -226,276 +227,32 @@ function ProsCons({ product }: { product: Product }) {
   );
 }
 
-async function RichReview({ product }: { product: Product }) {
+function RichReview({ product }: { product: Product }) {
   const e = product.editorial!;
-  const officialLink = `/go/${product.slug}`;
-  const cheapestTier = product.pricing?.length
-    ? product.pricing.reduce((min, t) => (t.price_per_unit < min.price_per_unit ? t : min))
-    : null;
-  const relatedNames = e.related_products?.length
-    ? await getRelatedProducts(e.related_products.map((r) => r.slug))
-    : new Map<string, string>();
-
   return (
-    <article className="mx-auto max-w-3xl px-6 py-16">
-      {product.category && (
-        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">{product.category.name}</p>
-      )}
-      <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-charcoal md:text-4xl">
-        {e.review_title ?? product.name}
-      </h1>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft-gray">
-        <span>Written by LookerSight Editorial Team</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Last updated {new Date(product.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-        </span>
-      </div>
-      <p className="mt-4 text-sm italic leading-relaxed text-soft-gray">
-        LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
-        extra cost to you.
-      </p>
-
-      {e.score_overall != null && (
-        <section className={`${SECTION} rounded-xl border border-sand bg-white p-6`}>
-          <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-semibold text-navy">{e.score_overall.toFixed(1)}</span>
-            <span className="text-base text-soft-gray">/ 10</span>
-            <span className="ml-1 text-xs font-semibold uppercase tracking-wide text-dusty-blue">
-              LookerSight Score
-            </span>
-          </div>
-          {e.score_breakdown && e.score_breakdown.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {e.score_breakdown.map((row) => (
-                <div key={row.label}>
-                  <p className="text-lg font-semibold text-charcoal">{row.score.toFixed(1)}</p>
-                  <p className="text-xs text-soft-gray">{row.label}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
+    <article>
+      <ReviewHero product={product} />
       {e.key_findings && e.key_findings.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>What We Found</h2>
-          <ul className={LIST}>
-            {e.key_findings.map((finding, i) => (
-              <li key={i}>{linkify(finding, officialLink)}</li>
-            ))}
-          </ul>
-        </section>
+        <>
+          <FindingsGrid findings={e.key_findings} />
+          <ReviewCTA slug={product.slug}>Visit Official Website →</ReviewCTA>
+        </>
       )}
-
-      <section className={SECTION}>
-        <h2 className={H2}>Quick Overview</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[380px] border-collapse text-sm">
-            <tbody>
-              <tr className="border-b border-sand/70">
-                <td className="py-2.5 pr-6 text-soft-gray">Product</td>
-                <td className="py-2.5 text-charcoal">{product.name}</td>
-              </tr>
-              {e.product_type && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Type</td>
-                  <td className="py-2.5 text-charcoal">{e.product_type}</td>
-                </tr>
-              )}
-              {e.key_ingredients_summary && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Key Ingredients</td>
-                  <td className="py-2.5 text-charcoal">{e.key_ingredients_summary}</td>
-                </tr>
-              )}
-              {e.form && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Form</td>
-                  <td className="py-2.5 text-charcoal">{e.form}</td>
-                </tr>
-              )}
-              {product.guarantee_info && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Guarantee</td>
-                  <td className="py-2.5 text-charcoal">{product.guarantee_info}</td>
-                </tr>
-              )}
-              {cheapestTier && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Price</td>
-                  <td className="py-2.5 text-charcoal">
-                    From {product.currency} {cheapestTier.price_per_unit.toFixed(2)}/
-                    {cheapestTier.name.replace(/^\d+\s*/, "").replace(/s$/i, "").toLowerCase() || "unit"} (
-                    {cheapestTier.name} package)
-                  </td>
-                </tr>
-              )}
-              <tr className="border-b border-sand/70">
-                <td className="py-2.5 pr-6 text-soft-gray">Availability</td>
-                <td className="py-2.5">
-                  <a href={`/go/${product.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
-                    Visit Official Website ↗
-                  </a>
-                </td>
-              </tr>
-              {e.verdict_label && (
-                <tr className="border-b border-sand/70">
-                  <td className="py-2.5 pr-6 text-soft-gray">Our Verdict</td>
-                  <td className="py-2.5 font-medium text-charcoal">{e.verdict_label}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {e.overview && (
-        <section className={SECTION}>
-          <h2 className={H2}>What Is {product.name}?</h2>
-          {renderParagraphs(e.overview, officialLink)}
-        </section>
-      )}
-
-      {e.science && (
-        <section className={SECTION}>
-          <h2 className={H2}>The Science Behind {product.name}</h2>
-          {renderParagraphs(e.science, officialLink)}
-        </section>
-      )}
-
-      {product.ingredients && product.ingredients.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>Ingredients</h2>
-          <IngredientList ingredients={product.ingredients} />
-        </section>
-      )}
-
-      {e.benefits && e.benefits.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>Benefits</h2>
-          <ul className={LIST}>
-            {e.benefits.map((b, i) => (
-              <li key={i}>{linkify(b, officialLink)}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {e.how_to_use && (
-        <section className={SECTION}>
-          <h2 className={H2}>How to Use</h2>
-          {renderParagraphs(e.how_to_use, officialLink)}
-        </section>
-      )}
-
-      <ProsCons product={product} />
-
-      {e.customer_feedback && (
-        <section className={SECTION}>
-          <h2 className={H2}>What Customers Consistently Mention</h2>
-          {e.customer_feedback.positives && (
-            <p className={BODY_P}>
-              <strong className="text-charcoal">Commonly reported positives:</strong>{" "}
-              {linkify(e.customer_feedback.positives, officialLink)}
-            </p>
-          )}
-          {e.customer_feedback.observations && (
-            <p className={BODY_P}>
-              <strong className="text-charcoal">Common observations:</strong>{" "}
-              {linkify(e.customer_feedback.observations, officialLink)}
-            </p>
-          )}
-          {e.customer_feedback.complaints && (
-            <p className={BODY_P}>
-              <strong className="text-charcoal">Recurring complaints:</strong>{" "}
-              {linkify(e.customer_feedback.complaints, officialLink)}
-            </p>
-          )}
-          {e.customer_feedback.note && (
-            <p className="mt-3 text-sm italic leading-relaxed text-soft-gray">
-              {linkify(e.customer_feedback.note, officialLink)}
-            </p>
-          )}
-        </section>
-      )}
-
-      {e.legitimacy && (
-        <section className={SECTION}>
-          <h2 className={H2}>Is {product.name} Legit?</h2>
-          {renderParagraphs(e.legitimacy, officialLink)}
-        </section>
-      )}
-
-      {product.pricing?.length > 0 && (
-        <section id="pricing" className={SECTION}>
-          <h2 className={H2}>Price &amp; Value</h2>
-          <PricingTable product={product} />
-        </section>
-      )}
-
-      <section className={`${SECTION} rounded-xl border border-sand bg-white p-6`}>
-        <h2 className={H2}>Our Verdict</h2>
-        {e.verdict_label && <p className="mt-3 text-lg font-semibold text-navy">{e.verdict_label}</p>}
-        {product.verdict && renderParagraphs(product.verdict, officialLink)}
-        {e.score_overall != null && (
-          <p className="mt-4 text-sm font-medium text-soft-gray">LookerSight Score: {e.score_overall.toFixed(1)} / 10</p>
-        )}
-      </section>
-
-      {e.faq && e.faq.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>Frequently Asked Questions</h2>
-          <div className="mt-3 divide-y divide-sand">
-            {e.faq.map((item, i) => (
-              <div key={i} className="py-4">
-                <h3 className="text-base font-semibold text-charcoal">{item.question}</h3>
-                <p className="mt-1.5 text-base leading-relaxed text-charcoal/90">{linkify(item.answer, officialLink)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {e.sources && e.sources.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>Sources &amp; References</h2>
-          <ul className="mt-3 space-y-1.5 text-sm text-soft-gray">
-            {e.sources.map((source, i) => (
-              <li key={i}>
-                {source.url ? (
-                  <a href={source.url} className={LINK_CLASS}>
-                    {source.label}
-                  </a>
-                ) : (
-                  source.label
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {e.related_products && e.related_products.length > 0 && (
-        <section className={SECTION}>
-          <h2 className={H2}>Related Products</h2>
-          <ul className="mt-3 space-y-2 text-base text-charcoal">
-            {e.related_products.map((rel) => {
-              const name = relatedNames.get(rel.slug);
-              if (!name) return null;
-              return (
-                <li key={rel.slug}>
-                  <a href={`/reviews/${rel.slug}`} className={LINK_CLASS}>
-                    {name}
-                  </a>{" "}
-                  — {rel.reason}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <QuickOverview product={product} />
+      <OverviewSection product={product} />
+      <EvidenceSection product={product} />
+      <IngredientAnalysis product={product} />
+      <BenefitsGrid product={product} />
+      <HowToUseSection product={product} />
+      <ProsConsSection product={product} />
+      <CustomerFeedbackSection product={product} />
+      <LegitimacyCheck product={product} />
+      <PriceValue product={product} />
+      <Verdict product={product} />
+      <FAQAccordion product={product} />
+      <Sources product={product} />
+      <RelatedProducts product={product} />
+      <RelatedArticlesSection />
     </article>
   );
 }
