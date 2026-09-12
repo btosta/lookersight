@@ -37,7 +37,7 @@ export function ReviewHero({ product }: { product: Product }) {
             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-soft-gray">{product.category.name}</p>
           )}
           <Eyebrow>In-Depth Review</Eyebrow>
-          <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-[2.75rem]">
+          <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-[2rem]">
             {e.review_title ?? `${product.name} Review: Does It Deliver?`}
           </h1>
           {intro && <p className="mt-5 text-lg leading-relaxed text-soft-gray">{intro}</p>}

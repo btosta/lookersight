@@ -19,7 +19,7 @@ export function OverviewSection({ product }: { product: Product }) {
       <div className="mt-8 grid gap-10 md:grid-cols-[1fr_240px]">
         <Prose text={bodyParagraphs.join("\n\n")} href={officialLink} />
         {hasPullQuote && (
-          <aside className="border-l-2 border-navy/30 pl-6 md:pt-2">
+          <aside className="flex border-l border-navy/20 pl-8 md:items-center">
             <p className="font-serif text-xl italic leading-snug text-navy">“{last}”</p>
           </aside>
         )}
@@ -54,24 +54,32 @@ export function EvidenceSection({ product }: { product: Product }) {
   const blocks = rest.slice(0, -1).map((p) => splitOnDash(p));
 
   return (
-    <ReviewSection width="wide">
-      <SectionTitle>The Science Behind {product.name}</SectionTitle>
-      <p className="mt-6 text-base leading-relaxed text-charcoal">{intro}</p>
+    <section className="bg-navy py-14 md:py-16">
+      <div className="mx-auto max-w-5xl px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
+          The Science Behind {product.name}
+        </h2>
+        <p className="mt-6 text-base leading-relaxed text-white/80">{intro}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {blocks.map((block, i) => (
-          <div key={i} className="rounded-xl border border-sand bg-white p-5">
-            <p className="text-base font-semibold text-charcoal">{block.title}</p>
-            {block.body && <p className="mt-1.5 text-sm leading-relaxed text-soft-gray">{block.body}</p>}
-          </div>
-        ))}
-      </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:auto-rows-fr">
+          {blocks.map((block, i) => (
+            <div key={i} className="rounded-xl border border-sand bg-off-white p-5">
+              <p className="text-base font-semibold text-navy">{block.title}</p>
+              {block.body && <p className="mt-1.5 text-sm leading-relaxed text-soft-gray">{block.body}</p>}
+            </div>
+          ))}
+        </div>
 
-      <div className="mt-8 rounded-xl border border-navy/20 bg-off-white p-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">What this means</p>
-        <p className="mt-2 text-base leading-relaxed text-charcoal">{conclusion}</p>
+        <div className="mt-8 border-t border-white/15 pt-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">What this means</p>
+          <p className="mt-3 text-base leading-relaxed text-white/90">{conclusion}</p>
+          <p className="mt-4 font-serif text-lg italic leading-relaxed text-dusty-blue">
+            The important question isn&rsquo;t how much the formula contains. It&rsquo;s whether the ingredients
+            behind those claims are actually worth taking seriously.
+          </p>
+        </div>
       </div>
-    </ReviewSection>
+    </section>
   );
 }
 
@@ -82,10 +90,10 @@ export function BenefitsGrid({ product }: { product: Product }) {
     <ReviewSection width="wide">
       <SectionTitle>What Are the Potential Benefits?</SectionTitle>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {e.benefits.slice(0, 5).map((benefit, i) => {
+        {e.benefits.slice(0, 6).map((benefit, i) => {
           const { title, body } = splitOnDash(benefit);
           return (
-            <div key={i} className="rounded-xl border border-sand bg-off-white p-5">
+            <div key={i} className="rounded-xl border border-[#d8cdbc] bg-off-white p-5">
               <p className="text-base font-semibold leading-snug text-charcoal">{title}</p>
               {body && <p className="mt-1.5 text-sm leading-relaxed text-soft-gray">{body}</p>}
             </div>

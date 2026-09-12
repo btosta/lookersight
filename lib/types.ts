@@ -55,6 +55,8 @@ export type Editorial = {
   how_to_use?: string;
   customer_feedback?: CustomerFeedback;
   legitimacy?: string;
+  /** Short editorial conclusion closing the Ingredients section. */
+  ingredients_takeaway?: string;
   faq?: FaqItem[];
   sources?: SourceRef[];
   related_products?: RelatedProduct[];

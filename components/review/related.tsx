@@ -31,7 +31,7 @@ export async function RelatedProducts({ product }: { product: Product }) {
       </SectionTitle>
       <div className="mt-8 grid gap-6 sm:grid-cols-3">
         {cards.map(({ product: p, reason }) => (
-          <ProductCard key={p!.slug} product={p!} reason={reason} />
+          <ProductCard key={p!.slug} product={p!} reason={reason} compact />
         ))}
       </div>
     </ReviewSection>
@@ -55,7 +55,7 @@ export async function RelatedArticlesSection() {
       <SectionTitle>Continue exploring</SectionTitle>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {data.map((article) => (
-          <ArticleCard key={article.id} article={article} />
+          <ArticleCard key={article.id} article={article} size="compact" />
         ))}
       </div>
     </ReviewSection>

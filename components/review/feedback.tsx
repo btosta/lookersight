@@ -8,7 +8,7 @@ export function ProsConsSection({ product }: { product: Product }) {
   const takeaway = product.verdict ? splitParagraphs(product.verdict)[0] : null;
 
   return (
-    <ReviewSection width="wide">
+    <ReviewSection width="wide" className="bg-dusty-blue/8">
       <div className="grid gap-10 md:grid-cols-2">
         {product.pros?.length > 0 && (
           <div>
@@ -67,8 +67,8 @@ export function CustomerFeedbackSection({ product }: { product: Product }) {
         What Customers Consistently Mention
       </SectionTitle>
       <div className="mt-8 grid gap-6 sm:grid-cols-3">
-        {blocks.map((block) => (
-          <div key={block.label}>
+        {blocks.map((block, i) => (
+          <div key={block.label} className={i > 0 ? "sm:border-l sm:border-sand sm:pl-6" : ""}>
             <p className="text-sm font-semibold text-charcoal">{block.label}</p>
             <p className="mt-2 text-sm leading-relaxed text-soft-gray">{linkify(block.text!, officialLink)}</p>
           </div>
@@ -96,7 +96,7 @@ export function LegitimacyCheck({ product }: { product: Product }) {
         ))}
       </div>
       {ourTake && (
-        <div className="mt-6 rounded-xl border border-navy/20 bg-off-white p-6">
+        <div className="mt-6 rounded-xl bg-dusty-blue/10 p-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">Our take</p>
           <p className="mt-2 text-base leading-relaxed text-charcoal">{linkify(ourTake, officialLink)}</p>
         </div>

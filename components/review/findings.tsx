@@ -2,7 +2,7 @@ import { ReviewSection, SectionTitle } from "./primitives";
 import { splitOnDash } from "./utils";
 
 export function FindingsGrid({ findings }: { findings: string[] }) {
-  const items = findings.slice(0, 5);
+  const items = findings.slice(0, 6);
   return (
     <ReviewSection width="wide">
       <SectionTitle subtitle="The short version">What We Found</SectionTitle>

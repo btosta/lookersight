@@ -33,15 +33,17 @@ export function ReviewSection({
   id,
   width = "prose",
   tint = false,
+  className = "",
   children,
 }: {
   id?: string;
   width?: "prose" | "wide";
   tint?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={`border-t border-sand py-14 md:py-16 ${tint ? "bg-white" : ""}`}>
+    <section id={id} className={`border-t border-sand py-14 md:py-16 ${tint ? "bg-white" : ""} ${className}`}>
       <div className={`mx-auto px-6 ${width === "wide" ? "max-w-5xl" : "max-w-3xl"}`}>{children}</div>
     </section>
   );

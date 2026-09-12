@@ -1,6 +1,42 @@
 import { ImagePlaceholder } from "@/components/image-placeholder";
 import type { Ingredient, Product } from "@/lib/types";
 import { ReviewSection, SectionTitle } from "./primitives";
+import { splitParagraphs } from "./utils";
+
+/** A single ingredient card. When a description is written as two paragraphs, the first is
+ * treated as "why it's included" and the second as "what the evidence says" -- structure
+ * that's already implicit in how these descriptions are written, not an invented split. A
+ * single-paragraph description (other products) just renders as one block, unlabeled. */
+function IngredientCard({
+  ing,
+  featured,
+}: {
+  ing: { name: string; description?: string };
+  featured?: boolean;
+}) {
+  const parts = ing.description ? splitParagraphs(ing.description) : [];
+  const [why, evidence] = parts.length === 2 ? parts : [ing.description, undefined];
+
+  return (
+    <div className={`rounded-xl border border-sand p-5 ${featured ? "bg-off-white" : "bg-white"}`}>
+      <h4 className="text-base font-semibold text-charcoal">{ing.name}</h4>
+      {why && (
+        <div className="mt-2">
+          {evidence && (
+            <p className="text-xs font-semibold uppercase tracking-wide text-dusty-blue">Why it&rsquo;s included</p>
+          )}
+          <p className={`text-sm leading-relaxed text-soft-gray ${evidence ? "mt-1" : "mt-1.5"}`}>{why}</p>
+        </div>
+      )}
+      {evidence && (
+        <div className="mt-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-dusty-blue">What the evidence says</p>
+          <p className="mt-1 text-sm leading-relaxed text-soft-gray">{evidence}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function IngredientBlocks({ ingredients }: { ingredients: Ingredient[] }) {
   const allStrings = ingredients.every((i) => typeof i === "string");
@@ -38,25 +74,21 @@ function IngredientBlocks({ ingredients }: { ingredients: Ingredient[] }) {
     );
   }
 
-  // Flat ingredient list: alternate a wider "featured" treatment every third item so the
-  // section doesn't read as a uniform repeated card wall.
+  // Flat ingredient list: the first item (the standout ingredient) gets a full-width
+  // featured card, the rest fall into an ordered two-column grid -- so the section reads as
+  // one highlight followed by paired comparisons, not a uniform card wall.
+  const objects = ingredients.filter((ing): ing is Exclude<Ingredient, string> => typeof ing !== "string");
+  const [first, ...rest] = objects;
+  if (!first) return null;
+
   return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2">
-      {ingredients.map((ing, i) => {
-        if (typeof ing === "string") return null;
-        const featured = i % 3 === 0;
-        return (
-          <div
-            key={ing.name ?? i}
-            className={`rounded-xl border border-sand p-5 ${featured ? "sm:col-span-2 bg-off-white" : "bg-white"}`}
-          >
-            <h4 className="text-base font-semibold text-charcoal">{ing.name}</h4>
-            {ing.description && (
-              <p className="mt-1.5 text-sm leading-relaxed text-soft-gray">{ing.description}</p>
-            )}
-          </div>
-        );
-      })}
+    <div className="mt-6 space-y-4">
+      <IngredientCard ing={first} featured />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {rest.map((ing, i) => (
+          <IngredientCard key={ing.name ?? i} ing={ing} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -69,16 +101,20 @@ export function IngredientAnalysis({ product }: { product: Product }) {
     <ReviewSection width="wide">
       <SectionTitle subtitle="What's actually inside the formula?">Ingredients</SectionTitle>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2 md:items-start">
+      <div className="mt-8">
         {labelImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={labelImage} alt={`${product.name} Supplement Facts label`} className="w-full rounded-xl border border-sand" />
+          <img
+            src={labelImage}
+            alt={`${product.name} Supplement Facts label`}
+            className="mx-auto w-full max-w-2xl rounded-xl border border-sand"
+          />
         ) : (
-          <ImagePlaceholder className="aspect-[3/4] w-full rounded-xl border border-sand" />
+          <ImagePlaceholder className="mx-auto aspect-[16/9] w-full max-w-2xl rounded-xl border border-sand" />
         )}
-        <p className="text-base leading-relaxed text-soft-gray md:pt-2">
-          The label is the source. What follows is our editorial read on what's actually in the formula, and why
-          each ingredient was likely included.
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-soft-gray">
+          The label is the source. What follows is our editorial read on what&rsquo;s actually in the formula —
+          and why each ingredient was included.
         </p>
       </div>
 
@@ -86,6 +122,13 @@ export function IngredientAnalysis({ product }: { product: Product }) {
         What we found in the formula
       </p>
       <IngredientBlocks ingredients={product.ingredients} />
+
+      {product.editorial?.ingredients_takeaway && (
+        <div className="mt-10 border-t border-sand pt-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">Our read</p>
+          <p className="mt-3 text-base leading-relaxed text-charcoal">{product.editorial.ingredients_takeaway}</p>
+        </div>
+      )}
     </ReviewSection>
   );
 }

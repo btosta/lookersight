@@ -54,9 +54,11 @@ export function Footer() {
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-sand pt-6 text-xs text-soft-gray md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
+      <div className="bg-navy">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:py-7">
+          <p className="text-white">© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
           <p>
             LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
             extra cost to you.

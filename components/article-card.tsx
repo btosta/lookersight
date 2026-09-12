@@ -2,8 +2,15 @@ import Link from "next/link";
 import { ImagePlaceholder } from "./image-placeholder";
 import type { Article } from "@/lib/types";
 
-export function ArticleCard({ article, size = "default" }: { article: Article; size?: "default" | "large" }) {
-  const imageClass = size === "large" ? "aspect-[16/9] w-full" : "aspect-[4/3] w-full";
+export function ArticleCard({
+  article,
+  size = "default",
+}: {
+  article: Article;
+  size?: "default" | "large" | "compact";
+}) {
+  const compact = size === "compact";
+  const imageClass = size === "default" ? "aspect-[4/3] w-full" : compact ? "aspect-[4/1] w-full" : "aspect-[16/9] w-full";
 
   return (
     <Link
@@ -17,12 +24,14 @@ export function ArticleCard({ article, size = "default" }: { article: Article; s
         <ImagePlaceholder className={imageClass} />
       )}
 
-      <div className="flex flex-1 flex-col gap-3 p-6">
+      <div className={`flex flex-col ${compact ? "gap-1.5 p-4" : "flex-1 gap-3 p-6"}`}>
         <h3 className={size === "large" ? "text-xl font-semibold text-charcoal" : "text-lg font-semibold text-charcoal"}>
           {article.title}
         </h3>
         {article.excerpt && <p className="text-sm leading-relaxed text-soft-gray">{article.excerpt}</p>}
-        <p className="mt-auto pt-2 text-sm font-medium text-navy group-hover:underline">Read article →</p>
+        <p className={`text-sm font-medium text-navy group-hover:underline ${compact ? "mt-1" : "mt-auto pt-2"}`}>
+          Read article →
+        </p>
       </div>
     </Link>
   );

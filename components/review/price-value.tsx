@@ -12,38 +12,42 @@ export function PriceValue({ product }: { product: Product }) {
     cheapest.original_price_per_unit != null
       ? Math.round(((cheapest.original_price_per_unit - cheapest.price_per_unit) / cheapest.original_price_per_unit) * 100)
       : null;
-
   return (
     <ReviewSection id="pricing" width="wide" tint>
       <SectionTitle>Price &amp; Value</SectionTitle>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {product.pricing.map((tier) => (
-          <div
-            key={tier.name}
-            className={`rounded-xl border p-6 ${tier.is_popular ? "border-navy bg-off-white" : "border-sand bg-white"}`}
-          >
-            {tier.is_popular && (
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-navy">Best value</p>
-            )}
-            <p className="text-base font-semibold text-charcoal">{tier.name}</p>
-            <p className="mt-2 text-3xl font-semibold text-navy">
-              {product.currency} {tier.total_price.toFixed(0)}
-            </p>
-            <p className="mt-1 text-sm text-soft-gray">
-              {product.currency} {tier.price_per_unit.toFixed(2)}/bottle
-              {tier.original_price_per_unit != null && (
-                <span className="ml-1.5 text-soft-gray/70 line-through">
-                  {product.currency} {tier.original_price_per_unit.toFixed(2)}
-                </span>
+        {product.pricing.map((tier) => {
+          const bottles = parseInt(tier.name.match(/^(\d+)/)?.[1] ?? "1", 10);
+          const perDay = supplyDays && bottles ? tier.total_price / (supplyDays * bottles) : null;
+          return (
+            <div
+              key={tier.name}
+              className={`rounded-xl border p-6 ${tier.is_popular ? "border-navy bg-off-white" : "border-sand bg-white"}`}
+            >
+              {tier.is_popular && (
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-navy">Best value</p>
               )}
-            </p>
-          </div>
-        ))}
+              <p className="text-base font-semibold text-charcoal">{tier.name}</p>
+              <p className="mt-2 text-3xl font-semibold text-navy">
+                {product.currency} {tier.total_price.toFixed(0)}
+              </p>
+              <p className="mt-1 text-sm text-soft-gray">
+                {product.currency} {tier.price_per_unit.toFixed(2)}/bottle
+                {tier.original_price_per_unit != null && (
+                  <span className="ml-1.5 text-soft-gray/70 line-through">
+                    {product.currency} {tier.original_price_per_unit.toFixed(2)}
+                  </span>
+                )}
+              </p>
+              {perDay != null && <p className="mt-1 text-xs text-soft-gray/80">${perDay.toFixed(2)}/day</p>}
+            </div>
+          );
+        })}
       </div>
 
       {(product.shipping_info || product.guarantee_info || product.bonuses?.length > 0) && (
-        <div className="mt-6 flex flex-col gap-2 border-t border-sand pt-6 text-sm text-soft-gray sm:flex-row sm:flex-wrap sm:gap-x-8">
+        <div className="mt-6 space-y-1.5 border-t border-sand pt-6 text-sm text-soft-gray">
           {product.guarantee_info && <p>{product.guarantee_info}</p>}
           {product.shipping_info && <p>{product.shipping_info}</p>}
           {product.bonuses?.length > 0 && (
