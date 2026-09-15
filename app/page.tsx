@@ -53,7 +53,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="flex justify-center md:justify-end">
-          <div className="w-48 md:w-full">
+          <div className="w-60 md:w-full">
             <HeroVisual />
           </div>
         </div>

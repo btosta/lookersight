@@ -1,9 +1,18 @@
-/**
- * Placeholder slot for the hero's final artwork (a commissioned abstract visual -- not yet
- * delivered). Deliberately a flat, unbranded panel with no placeholder icon or attempted
- * composition -- just an occupied, correctly-sized slot the real asset can drop into later
- * without touching the hero layout.
- */
+import Image from "next/image";
+
+/** The homepage hero's commissioned abstract artwork -- an overlapping-circles, lens/focus
+ * motif in navy and dusty-blue that echoes the "look closer" brand idea. */
 export function HeroVisual() {
-  return <div className="aspect-[4/5] w-full max-w-sm rounded-3xl border border-sand bg-sand" />;
+  return (
+    <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl border border-sand bg-sand">
+      <Image
+        src="/hero-image.png"
+        alt=""
+        fill
+        priority
+        sizes="(min-width: 768px) 384px, 192px"
+        className="object-cover"
+      />
+    </div>
+  );
 }
