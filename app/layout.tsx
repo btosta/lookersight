@@ -23,6 +23,9 @@ const editorialSerif = Fraunces({
 export const metadata: Metadata = {
   title: "LookerSight — Look closer. Choose better.",
   description: "Independent reviews, comparisons and insights for smarter product decisions.",
+  verification: {
+    google: "ToxpYPBYns456TcqoynMPdZiNmkg4p9CVEohYgA1FoI",
+  },
 };
 
 export default function RootLayout({
