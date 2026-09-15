@@ -52,8 +52,8 @@ export default async function Home() {
             <CtaLink href="/reviews">Explore Reviews →</CtaLink>
           </div>
         </div>
-        <div className="flex justify-center md:justify-end">
-          <div className="w-60 md:w-full">
+        <div className="hidden md:flex md:justify-end">
+          <div className="w-full">
             <HeroVisual />
           </div>
         </div>
