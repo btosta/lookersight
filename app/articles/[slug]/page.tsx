@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -418,6 +419,12 @@ async function ListicleArticle({ article }: { article: Article }) {
         LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
         extra cost to you.
       </p>
+
+      {article.cover_image_url && (
+        <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-xl border border-sand">
+          <Image src={article.cover_image_url} alt={article.title} fill priority className="object-cover" />
+        </div>
+      )}
 
       {sections.map((section, i) => (
         <Section key={i} section={section} productNames={productNames} articleTitles={articleTitles} />
