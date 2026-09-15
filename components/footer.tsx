@@ -58,20 +58,19 @@ export function Footer() {
       </div>
 
       <div className="bg-navy">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-white/70 md:flex-row md:items-start md:justify-between md:py-7">
-          <p className="text-white">© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
-          <div className="space-y-1.5 md:max-w-xl md:text-right">
-            <p>
+        <div className="mx-auto max-w-6xl px-6 py-6 md:py-7">
+          <div className="flex flex-col gap-3 text-xs text-white/70 md:flex-row md:items-start md:justify-between">
+            <p className="text-white">© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
+            <p className="md:max-w-xl md:text-right">
               LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at
               no extra cost to you.
             </p>
-            <p>
-              The information on this site is for informational purposes only and is not intended to diagnose,
-              treat, cure, or prevent any disease. Always consult a healthcare professional before using any
-              supplement.
-            </p>
           </div>
         </div>
+        <p className="border-t border-white/10 px-6 py-4 text-center text-[11px] text-white/60">
+          The information on this site is for informational purposes only and is not intended to diagnose, treat,
+          cure, or prevent any disease. Always consult a healthcare professional before using any supplement.
+        </p>
       </div>
     </footer>
   );
