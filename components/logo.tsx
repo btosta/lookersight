@@ -1,26 +1,18 @@
 import Link from "next/link";
 
 /**
- * Placeholder logo mark. The approved "Fusion" symbol (geometric + soft lens depth,
- * abstract L + lens, not a literal eye/camera/medical symbol) isn't available as a
- * final asset yet -- this renders a simple geometric placeholder in its slot so the
- * real SVG can be dropped in later without touching layout. Do not replace this with
- * an invented logo concept.
+ * The approved "06.5" icon mark. Each variant is a fixed-color vector (not currentColor --
+ * the gradients are baked in), so it's referenced as an external file rather than inlined:
+ * both variants define same-named gradient ids (e.g. "lens"), and header + footer both
+ * render on every page, so inlining both raw <svg> markups into the same DOM would collide.
  */
-function SymbolPlaceholder() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
-      <circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-      <circle cx="14" cy="14" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-    </svg>
-  );
-}
-
 export function Logo({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const color = variant === "light" ? "text-white" : "text-navy";
+  const iconSrc = variant === "light" ? "/logo-icon-reversed.svg" : "/logo-icon-light.svg";
   return (
     <Link href="/" className={`flex items-center gap-2.5 ${color}`}>
-      <SymbolPlaceholder />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={iconSrc} alt="" width={28} height={28} className="shrink-0" />
       <span className="text-lg font-semibold tracking-tight">LOOKERSIGHT</span>
     </Link>
   );

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+  <linearGradient id="white" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#E9EEF3"/>
+  </linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8298B3"/>
+    <stop offset="1" stop-color="#A9B8C9"/>
+  </linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#172A46" stop-opacity=".05"/>
+    <stop offset=".5" stop-color="#172A46" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#172A46" stop-opacity=".05"/>
+  </linearGradient>
+</defs>
+<path d="M18 12H29.8C35 12 38 15.1 38 20.2V50.8C38 64.1 46.3 73.2 59.4 73.2H82.5V84.2H41.8C26.7 84.2 18 75.2 18 60.1Z" fill="url(#white)"/>
+<path d="M38 21V50.8C38 64.1 46.3 73.2 59.4 73.2H82.2" fill="none" stroke="url(#edge)" stroke-width="1.15" stroke-linecap="round"/>
+<path d="M48 25H64.8C74.9 25 82.5 33.1 82.5 43.1V64H62.8C54.3 64 48 57.2 48 48.7Z" fill="url(#lens)"/>
+</svg>

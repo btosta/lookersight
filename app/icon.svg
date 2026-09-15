@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+  <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0F2943"/>
+    <stop offset="1" stop-color="#173A5A"/>
+  </linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8298B3"/>
+    <stop offset="1" stop-color="#A2B3C8"/>
+  </linearGradient>
+</defs>
+<rect width="100" height="100" rx="18" fill="url(#navy)"/>
+<path d="M22 17H32C36.5 17 39 19.7 39 24V50C39 60.6 45.7 67 56 67H78V77H45C30.5 77 22 69.1 22 56Z" fill="#F7F5F0"/>
+<path d="M39 25V50C39 60.6 45.7 67 56 67H77.5" fill="none" stroke="#173A5A" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M48 30H62.5C71.2 30 77 36.6 77 45V58H61C53.5 58 48 52.1 48 44.8Z" fill="url(#lens)"/>
+</svg>
