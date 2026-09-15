@@ -5,11 +5,17 @@ import { splitParagraphs } from "./utils";
 
 export const LINK_CLASS = "font-medium text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy";
 
+/** Same link treatment, for text rendered on navy/dark backgrounds (e.g. the Verdict card)
+ * where the default navy link text would be invisible against a navy fill. */
+export const LINK_CLASS_ON_DARK =
+  "font-medium text-[#93c5fd] underline decoration-[#93c5fd]/40 underline-offset-2 hover:text-white hover:decoration-white/60";
+
 /** Turns every "official website" mention in `text` into a link to the current product's
  * /go/ redirect, and every mention of another LookerSight product's name into a link to
  * that product's review page (the current product, inferred from `href`, is excluded so a
- * product's own name in its own copy never self-links). */
-export function linkify(text: string, href: string) {
+ * product's own name in its own copy never self-links). Pass `linkClassName` to override
+ * the default (navy-on-light) styling -- e.g. `LINK_CLASS_ON_DARK` on a navy background. */
+export function linkify(text: string, href: string, linkClassName: string = LINK_CLASS) {
   const currentSlug = href.match(/^\/go\/(.+)$/)?.[1];
   const candidates = PRODUCT_LINKS.filter((p) => p.slug !== currentSlug);
   const namePattern = [...candidates]
@@ -22,7 +28,7 @@ export function linkify(text: string, href: string) {
   return parts.map((part, i) => {
     if (/^official website$/i.test(part)) {
       return (
-        <a key={i} href={href} rel="nofollow sponsored" className={LINK_CLASS}>
+        <a key={i} href={href} rel="nofollow sponsored" className={linkClassName}>
           {part}
         </a>
       );
@@ -30,7 +36,7 @@ export function linkify(text: string, href: string) {
     const match = candidates.find((p) => p.name.toLowerCase() === part.toLowerCase());
     if (match) {
       return (
-        <Link key={i} href={`/reviews/${match.slug}`} className={LINK_CLASS}>
+        <Link key={i} href={`/reviews/${match.slug}`} className={linkClassName}>
           {part}
         </Link>
       );

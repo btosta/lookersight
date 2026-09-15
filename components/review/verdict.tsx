@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/types";
-import { linkify, ReviewSection } from "./primitives";
+import { linkify, LINK_CLASS_ON_DARK, ReviewSection } from "./primitives";
 import { splitParagraphs } from "./utils";
 
 export function Verdict({ product }: { product: Product }) {
@@ -23,11 +23,13 @@ export function Verdict({ product }: { product: Product }) {
           </p>
         )}
 
-        <p className="mt-5 text-base leading-relaxed text-white/90">{linkify(conclusion, officialLink)}</p>
+        <p className="mt-5 text-base leading-relaxed text-white/90">
+          {linkify(conclusion, officialLink, LINK_CLASS_ON_DARK)}
+        </p>
 
         {ourTake.map((p, i) => (
           <p key={i} className="mt-4 text-base leading-relaxed text-white/90">
-            {linkify(p, officialLink)}
+            {linkify(p, officialLink, LINK_CLASS_ON_DARK)}
           </p>
         ))}
 
@@ -35,13 +37,17 @@ export function Verdict({ product }: { product: Product }) {
           {bestFor && (
             <div>
               <p className="text-sm font-semibold text-white">Who it&rsquo;s best for</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">{linkify(bestFor, officialLink)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
+                {linkify(bestFor, officialLink, LINK_CLASS_ON_DARK)}
+              </p>
             </div>
           )}
           {lookElsewhere && (
             <div>
               <p className="text-sm font-semibold text-white">Who may want to look elsewhere</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">{linkify(lookElsewhere, officialLink)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
+                {linkify(lookElsewhere, officialLink, LINK_CLASS_ON_DARK)}
+              </p>
             </div>
           )}
         </div>

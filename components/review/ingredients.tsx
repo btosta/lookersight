@@ -10,15 +10,17 @@ import { splitParagraphs } from "./utils";
 function IngredientCard({
   ing,
   featured,
+  className = "",
 }: {
   ing: { name: string; description?: string };
   featured?: boolean;
+  className?: string;
 }) {
   const parts = ing.description ? splitParagraphs(ing.description) : [];
   const [why, evidence] = parts.length === 2 ? parts : [ing.description, undefined];
 
   return (
-    <div className={`rounded-xl border border-sand p-5 ${featured ? "bg-off-white" : "bg-white"}`}>
+    <div className={`rounded-xl border border-sand p-5 ${featured ? "bg-off-white" : "bg-white"} ${className}`}>
       <h4 className="text-base font-semibold text-charcoal">{ing.name}</h4>
       {why && (
         <div className="mt-2">
@@ -85,9 +87,14 @@ function IngredientBlocks({ ingredients }: { ingredients: Ingredient[] }) {
     <div className="mt-6 space-y-4">
       <IngredientCard ing={first} featured />
       <div className="grid gap-4 sm:grid-cols-2">
-        {rest.map((ing, i) => (
-          <IngredientCard key={ing.name ?? i} ing={ing} />
-        ))}
+        {rest.map((ing, i) => {
+          // An odd number of remaining cards would otherwise leave one empty grid cell --
+          // let the last card span the full row instead of leaving a gap.
+          const isLastOdd = rest.length % 2 === 1 && i === rest.length - 1;
+          return (
+            <IngredientCard key={ing.name ?? i} ing={ing} className={isLastOdd ? "sm:col-span-2" : undefined} />
+          );
+        })}
       </div>
     </div>
   );
