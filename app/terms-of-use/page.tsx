@@ -48,12 +48,8 @@ export default function TermsOfUsePage() {
           <h2 className={H2}>2. Affiliate Relationships</h2>
           <p className={P}>
             LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
-            extra cost to you. Affiliate relationships do not determine which products we cover or how we score
-            them — see our{" "}
-            <a href="/affiliate-disclosure" className={LINK}>
-              Affiliate Disclosure
-            </a>{" "}
-            for details. When you click through to a merchant&rsquo;s site, your purchase is made with that
+            extra cost to you. Our editorial scores and product selection are independent of affiliate
+            relationships. When you click through to a merchant&rsquo;s site, your purchase is made with that
             merchant, under their own terms and policies — not ours.
           </p>
         </section>
