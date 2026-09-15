@@ -1,23 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PRODUCT_LINKS } from "@/lib/product-links";
 import { splitParagraphs } from "./utils";
 
 export const LINK_CLASS = "font-medium text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy";
-
-/** Every published product's display name, for turning cross-references in editorial prose
- * (e.g. "...compared to Ikaria Lean Belly Juice...") into links to that product's review. */
-const PRODUCT_LINKS = [
-  { name: "Ikaria Lean Belly Juice", slug: "ikaria-lean-belly-juice" },
-  { name: "Nagano Tonic", slug: "nagano-tonic" },
-  { name: "KeySlim Drops", slug: "keyslim-drops" },
-  { name: "Burntide", slug: "burntide" },
-  { name: "GLP-1 Plus", slug: "glp-1-plus" },
-  { name: "ElectroSlim", slug: "electroslim" },
-  { name: "Leptozan", slug: "leptozan" },
-  { name: "BellyFlush", slug: "bellyflush" },
-  { name: "Gluco6", slug: "gluco6" },
-  { name: "Ignitra", slug: "ignitra" },
-] as const;
 
 /** Turns every "official website" mention in `text` into a link to the current product's
  * /go/ redirect, and every mention of another LookerSight product's name into a link to

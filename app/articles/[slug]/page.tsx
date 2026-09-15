@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { PRODUCT_LINKS } from "@/lib/product-links";
 import type { Article, ArticleSection } from "@/lib/types";
 
 async function getArticle(slug: string) {
@@ -58,6 +60,46 @@ const LINK_CLASS = "font-medium text-navy underline decoration-navy/30 underline
 const TH = "py-2.5 pr-4 text-left font-semibold text-charcoal";
 const TD = "py-2.5 pr-4 text-charcoal";
 
+/** Matches an inline "PubMed search: "..."" / "PubMed: "..."" mention anywhere in a string,
+ * and every LookerSight product name -- so cross-references in editorial copy (prose,
+ * lists, checklists, FAQ answers, source labels) link out without the data having to spell
+ * out markup. PubMed mentions link the quoted search term to a real PubMed search; product
+ * names link to that product's review. */
+function linkifyText(text: string): ReactNode {
+  const namePattern = [...PRODUCT_LINKS]
+    .sort((a, b) => b.name.length - a.name.length)
+    .map((p) => p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  const pubmedPattern = String.raw`PubMed(?: search)?:\s*"[^"]+"`;
+  const pattern = new RegExp(`(${pubmedPattern}|${namePattern})`, "i");
+  const parts = text.split(pattern);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) => {
+    const pubmedMatch = part.match(/^(PubMed(?: search)?:\s*)"([^"]+)"$/i);
+    if (pubmedMatch) {
+      const [, prefix, term] = pubmedMatch;
+      const url = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(term).replace(/%20/g, "+")}`;
+      return (
+        <span key={i}>
+          {prefix}
+          <a href={url} className={LINK_CLASS} target="_blank" rel="noopener noreferrer">
+            &ldquo;{term}&rdquo;
+          </a>
+        </span>
+      );
+    }
+    const productMatch = PRODUCT_LINKS.find((p) => p.name.toLowerCase() === part.toLowerCase());
+    if (productMatch) {
+      return (
+        <a key={i} href={`/reviews/${productMatch.slug}`} className={LINK_CLASS}>
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 function renderParagraphs(text: string) {
   return text
     .split(/\n\s*\n/)
@@ -65,7 +107,7 @@ function renderParagraphs(text: string) {
     .filter(Boolean)
     .map((p, i) => (
       <p key={i} className={BODY_P}>
-        {p}
+        {linkifyText(p)}
       </p>
     ));
 }
@@ -95,7 +137,7 @@ function Section({
           {section.intro && renderParagraphs(section.intro)}
           <ul className={LIST}>
             {section.items.map((item, i) => (
-              <li key={i}>{item}</li>
+              <li key={i}>{linkifyText(item)}</li>
             ))}
           </ul>
           {section.note && renderParagraphs(section.note)}
@@ -108,11 +150,27 @@ function Section({
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {section.intro && <p className={BODY_P}>{section.intro}</p>}
           <div className="mt-3 space-y-3">
-            {section.items.map((item, i) => (
-              <p key={i} className="text-base leading-relaxed text-charcoal">
-                <strong className="font-semibold">{item.label}</strong> — {item.description}
-              </p>
-            ))}
+            {section.items.map((item, i) => {
+              const productMatch = PRODUCT_LINKS.find((p) => item.label.includes(p.name));
+              return (
+                <div key={i}>
+                  <p className="text-base leading-relaxed text-charcoal">
+                    <strong className="font-semibold">{linkifyText(item.label)}</strong> —{" "}
+                    {linkifyText(item.description)}
+                  </p>
+                  {productMatch && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                      <a href={`/reviews/${productMatch.slug}`} className={LINK_CLASS}>
+                        Read full review →
+                      </a>
+                      <a href={`/go/${productMatch.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                        Visit Official Website ↗
+                      </a>
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
           {section.note && (
             <div className="mt-3 text-sm italic leading-relaxed text-soft-gray">{renderParagraphs(section.note)}</div>
@@ -159,7 +217,12 @@ function Section({
         </section>
       );
 
-    case "attribute_comparison_table":
+    case "attribute_comparison_table": {
+      // A comparison table whose every column header is a product name, in a "Price"-headed
+      // table, gets a "Check current price →" CTA row per column -- a general rule, not
+      // special-cased to one article, so it applies to any future price-comparison table.
+      const columnProducts = section.columns.map((col) => PRODUCT_LINKS.find((p) => p.name === col));
+      const showPriceCtas = /price/i.test(section.heading ?? "") && columnProducts.every(Boolean);
       return (
         <section className={SECTION}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
@@ -171,7 +234,7 @@ function Section({
                   <th className={TH}></th>
                   {section.columns.map((col) => (
                     <th key={col} className={TH}>
-                      {col}
+                      {linkifyText(col)}
                     </th>
                   ))}
                 </tr>
@@ -179,20 +242,33 @@ function Section({
               <tbody>
                 {section.rows.map((row) => (
                   <tr key={row.attribute} className="border-b border-sand/70">
-                    <td className={`${TD} font-medium`}>{row.attribute}</td>
+                    <td className={`${TD} font-medium`}>{linkifyText(row.attribute)}</td>
                     {row.values.map((v, i) => (
                       <td key={i} className={TD}>
-                        {v}
+                        {linkifyText(v)}
                       </td>
                     ))}
                   </tr>
                 ))}
+                {showPriceCtas && (
+                  <tr>
+                    <td className={TD}></td>
+                    {columnProducts.map((p, i) => (
+                      <td key={i} className={`${TD} pt-3`}>
+                        <a href={`/go/${p!.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                          Check current price →
+                        </a>
+                      </td>
+                    ))}
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
           {section.note && <div className="mt-4 text-sm text-soft-gray">{renderParagraphs(section.note)}</div>}
         </section>
       );
+    }
 
     case "ranked_entries":
       return (
@@ -213,7 +289,7 @@ function Section({
                   </p>
                   {renderParagraphs(entry.body)}
                   <p className={BODY_P}>
-                    <strong className="text-charcoal">Best for:</strong> {entry.best_for}
+                    <strong className="text-charcoal">Best for:</strong> {linkifyText(entry.best_for)}
                   </p>
                   <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                     <a href={`/reviews/${entry.slug}`} className={LINK_CLASS}>
@@ -237,8 +313,8 @@ function Section({
           <div className="mt-3 divide-y divide-sand">
             {section.items.map((item, i) => (
               <div key={i} className="py-4">
-                <h3 className="text-base font-semibold text-charcoal">{item.question}</h3>
-                <p className="mt-1.5 text-base leading-relaxed text-charcoal/90">{item.answer}</p>
+                <h3 className="text-base font-semibold text-charcoal">{linkifyText(item.question)}</h3>
+                <p className="mt-1.5 text-base leading-relaxed text-charcoal/90">{linkifyText(item.answer)}</p>
               </div>
             ))}
           </div>
@@ -257,7 +333,7 @@ function Section({
                     {source.label}
                   </a>
                 ) : (
-                  source.label
+                  linkifyText(source.label)
                 )}
               </li>
             ))}
