@@ -18,6 +18,7 @@ const COLUMNS = [
       { href: "/contact", label: "Contact" },
       { href: "/privacy-policy", label: "Privacy Policy" },
       { href: "/terms-of-use", label: "Terms of Use" },
+      { href: "/disclaimer", label: "Disclaimer" },
     ],
   },
 ];
@@ -57,12 +58,19 @@ export function Footer() {
       </div>
 
       <div className="bg-navy">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:py-7">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-white/70 md:flex-row md:items-start md:justify-between md:py-7">
           <p className="text-white">© {new Date().getFullYear()} LookerSight. All rights reserved.</p>
-          <p>
-            LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
-            extra cost to you.
-          </p>
+          <div className="space-y-1.5 md:max-w-xl md:text-right">
+            <p>
+              LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at
+              no extra cost to you.
+            </p>
+            <p>
+              The information on this site is for informational purposes only and is not intended to diagnose,
+              treat, cure, or prevent any disease. Always consult a healthcare professional before using any
+              supplement.
+            </p>
+          </div>
         </div>
       </div>
     </footer>
