@@ -88,6 +88,7 @@ export type Product = {
   ingredients: Ingredient[] | null;
 
   image_url: string | null;
+  label_image_url: string | null;
   gallery_urls: string[];
 
   rating: number | null;

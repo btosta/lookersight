@@ -95,7 +95,7 @@ function IngredientBlocks({ ingredients }: { ingredients: Ingredient[] }) {
 
 export function IngredientAnalysis({ product }: { product: Product }) {
   if (!product.ingredients || product.ingredients.length === 0) return null;
-  const labelImage = product.gallery_urls?.[0];
+  const labelImage = product.label_image_url;
 
   return (
     <ReviewSection width="wide">
