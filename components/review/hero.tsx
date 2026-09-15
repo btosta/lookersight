@@ -3,13 +3,22 @@ import type { Product, ScoreBreakdown } from "@/lib/types";
 import { Eyebrow } from "./primitives";
 import { splitParagraphs } from "./utils";
 
-export function ReviewScore({ overall, breakdown }: { overall: number; breakdown?: ScoreBreakdown[] }) {
+export function ReviewScore({
+  overall,
+  breakdown,
+  verdictLabel,
+}: {
+  overall: number;
+  breakdown?: ScoreBreakdown[];
+  verdictLabel?: string;
+}) {
   return (
     <div className="rounded-2xl border border-sand bg-white p-6 md:p-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">LookerSight Score</p>
-      <div className="mt-2 flex items-baseline gap-2">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-5xl font-semibold text-navy">{overall.toFixed(1)}</span>
         <span className="text-lg text-soft-gray">/ 10</span>
+        {verdictLabel && <span className="text-base font-semibold text-navy">{verdictLabel}</span>}
       </div>
       {breakdown && breakdown.length > 0 && (
         <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-sand pt-6 sm:grid-cols-4">
@@ -30,7 +39,7 @@ export function ReviewHero({ product }: { product: Product }) {
   const intro = e.overview ? splitParagraphs(e.overview)[0] : null;
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-12 md:py-14">
+    <section className="mx-auto max-w-5xl px-6 pb-6 pt-12 md:pb-8 md:pt-14">
       <div className="grid gap-10 md:grid-cols-2 md:items-center md:gap-12">
         <div>
           {product.category && (
@@ -72,7 +81,7 @@ export function ReviewHero({ product }: { product: Product }) {
 
       {e.score_overall != null && (
         <div className="mt-10 md:mt-12">
-          <ReviewScore overall={e.score_overall} breakdown={e.score_breakdown} />
+          <ReviewScore overall={e.score_overall} breakdown={e.score_breakdown} verdictLabel={e.verdict_label} />
         </div>
       )}
     </section>

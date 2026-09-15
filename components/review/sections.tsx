@@ -91,11 +91,10 @@ export function BenefitsGrid({ product }: { product: Product }) {
       <SectionTitle>What Are the Potential Benefits?</SectionTitle>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {e.benefits.slice(0, 6).map((benefit, i) => {
-          const { title, body } = splitOnDash(benefit);
+          const { title } = splitOnDash(benefit);
           return (
             <div key={i} className="rounded-xl border border-[#d8cdbc] bg-off-white p-5">
               <p className="text-base font-semibold leading-snug text-charcoal">{title}</p>
-              {body && <p className="mt-1.5 text-sm leading-relaxed text-soft-gray">{body}</p>}
             </div>
           );
         })}

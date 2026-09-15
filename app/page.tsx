@@ -60,7 +60,7 @@ export default async function Home() {
       </section>
 
       {/* Philosophy */}
-      <section className="mx-auto max-w-3xl px-6 pb-14 pt-4 md:pb-16">
+      <section className="mx-auto max-w-3xl px-6 pb-8 pt-4 md:pb-10">
         <p className="font-serif text-2xl italic leading-snug text-charcoal md:text-3xl">
           “Every product makes promises.
           <br />
@@ -74,7 +74,7 @@ export default async function Home() {
       </section>
 
       {/* The LookerSight Method */}
-      <section className="border-t border-sand bg-white py-20">
+      <section className="border-t border-sand bg-white pb-20 pt-14 md:pt-16">
         <div className="mx-auto max-w-6xl px-6">
           <SectionHeading eyebrow="How we look closer" title="The LookerSight Method" align="center" />
           <div className="mt-12">
@@ -109,7 +109,7 @@ export default async function Home() {
           {featuredArticles && featuredArticles.length > 0 ? (
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               {featuredArticles.map((article) => (
-                <ArticleCard key={article.id} article={article} size="large" />
+                <ArticleCard key={article.id} article={article} size="featured" />
               ))}
             </div>
           ) : (

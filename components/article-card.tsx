@@ -7,10 +7,17 @@ export function ArticleCard({
   size = "default",
 }: {
   article: Article;
-  size?: "default" | "large" | "compact";
+  size?: "default" | "large" | "compact" | "featured";
 }) {
   const compact = size === "compact";
-  const imageClass = size === "default" ? "aspect-[4/3] w-full" : compact ? "aspect-[4/1] w-full" : "aspect-[16/9] w-full";
+  const imageClass =
+    size === "default"
+      ? "aspect-[4/3] w-full"
+      : size === "compact"
+        ? "aspect-[4/1] w-full"
+        : size === "featured"
+          ? "aspect-[3/1] w-full"
+          : "aspect-[16/9] w-full";
 
   return (
     <Link
@@ -25,7 +32,13 @@ export function ArticleCard({
       )}
 
       <div className={`flex flex-col ${compact ? "gap-1.5 p-4" : "flex-1 gap-3 p-6"}`}>
-        <h3 className={size === "large" ? "text-xl font-semibold text-charcoal" : "text-lg font-semibold text-charcoal"}>
+        <h3
+          className={
+            size === "large" || size === "featured"
+              ? "text-xl font-semibold text-charcoal"
+              : "text-lg font-semibold text-charcoal"
+          }
+        >
           {article.title}
         </h3>
         {article.excerpt && <p className="text-sm leading-relaxed text-soft-gray">{article.excerpt}</p>}

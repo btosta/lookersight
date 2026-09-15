@@ -234,7 +234,7 @@ function RichReview({ product }: { product: Product }) {
       <ReviewHero product={product} />
       {e.key_findings && e.key_findings.length > 0 && (
         <>
-          <FindingsGrid findings={e.key_findings} />
+          <FindingsGrid product={product} findings={e.key_findings} />
           <ReviewCTA slug={product.slug}>Visit Official Website →</ReviewCTA>
         </>
       )}

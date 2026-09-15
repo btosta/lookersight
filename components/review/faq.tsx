@@ -11,7 +11,7 @@ export function FAQAccordion({ product }: { product: Product }) {
       <SectionTitle>Frequently Asked Questions</SectionTitle>
       <div className="mt-6 divide-y divide-sand">
         {items.slice(0, 8).map((item, i) => (
-          <details key={i} className="group py-4">
+          <details key={i} className="group py-4" open={i === 0}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
               <span className="text-lg font-semibold text-charcoal transition-colors group-open:text-navy">
                 {item.question}
