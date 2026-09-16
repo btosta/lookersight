@@ -7,6 +7,7 @@ import Link from "next/link";
 
 declare global {
   interface Window {
+    dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -19,9 +20,16 @@ type ConsentState = "granted" | "denied";
 /** Reissues the visitor's stored consent choice to Google Consent Mode. The <head> default
  * (denied) only applies once, on the very first paint -- gtag doesn't persist consent state
  * across page loads by itself, so a returning visitor's prior choice has to be re-applied on
- * every mount, before any Consent Mode-aware tag treats the default as final. */
+ * every mount, before any Consent Mode-aware tag treats the default as final. Initializes
+ * dataLayer/gtag itself (mirroring the <head> scripts) rather than assuming they already ran,
+ * so this can never throw "dataLayer is not defined" regardless of script timing. */
 function updateGoogleConsent(state: ConsentState) {
-  if (typeof window.gtag !== "function") return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag =
+    window.gtag ||
+    function gtag(...args: unknown[]) {
+      window.dataLayer!.push(args);
+    };
   window.gtag("consent", "update", {
     analytics_storage: state,
     ad_storage: state,

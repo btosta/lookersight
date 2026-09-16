@@ -44,22 +44,29 @@ export default function RootLayout({
     >
       <head>
         {GA_MEASUREMENT_ID && (
-          // Google Consent Mode v2 default -- must run before gtag.js loads/configures (hence
-          // a plain inline <head> script, not next/script) so every tag that respects Consent
-          // Mode sees "denied" as the baseline until the visitor chooses, or until
-          // CookieConsentBanner reissues their stored choice on mount.
-          <script id="consent-default">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('consent', 'default', {
-                'analytics_storage': 'denied',
-                'ad_storage': 'denied',
-                'ad_user_data': 'denied',
-                'ad_personalization': 'denied'
-              });
-            `}
-          </script>
+          <>
+            {/* dataLayer must exist before anything below (or CookieConsentBanner, or GA4's
+             * own scripts) pushes to it -- kept as its own script, first, so there's exactly
+             * one place that creates it. */}
+            <script id="datalayer-init">{`window.dataLayer = window.dataLayer || [];`}</script>
+            {/* Google Consent Mode v2 default -- must run before gtag.js loads/configures
+             * (hence a plain inline <head> script, not next/script) so every tag that respects
+             * Consent Mode sees "denied" as the baseline until the visitor chooses, or until
+             * CookieConsentBanner reissues their stored choice on mount. Always references
+             * window.dataLayer/window.gtag explicitly (never a bare identifier) so it can't
+             * throw "dataLayer is not defined" regardless of script scoping. */}
+            <script id="consent-default">
+              {`
+                window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+                window.gtag('consent', 'default', {
+                  'analytics_storage': 'denied',
+                  'ad_storage': 'denied',
+                  'ad_user_data': 'denied',
+                  'ad_personalization': 'denied'
+                });
+              `}
+            </script>
+          </>
         )}
         {/* Rendered as a plain tag (not next/script) so it's present in the initial
          * server-rendered HTML -- afterInteractive scripts are injected client-side after
@@ -81,10 +88,8 @@ export default function RootLayout({
             />
             <Script id="google-analytics" strategy="afterInteractive">
               {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_MEASUREMENT_ID}');
+                window.gtag('js', new Date());
+                window.gtag('config', '${GA_MEASUREMENT_ID}');
               `}
             </Script>
           </>
