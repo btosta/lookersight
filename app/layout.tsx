@@ -41,6 +41,18 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${editorialSerif.variable} h-full antialiased`}
     >
+      <head>
+        {/* Rendered as a plain tag (not next/script) so it's present in the initial
+         * server-rendered HTML -- afterInteractive scripts are injected client-side after
+         * hydration and never appear in the raw markup that the ad network's tag verifier reads. */}
+        <script
+          defer
+          src="https://cdn.raads-hub.com/tag.js"
+          data-tag-id="2963-564ce85a68af4672a0e58848de4581d2"
+          data-event-host="api.raads-hub.com"
+          data-plat-params="src"
+        />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         {GA_MEASUREMENT_ID && (
           <>
