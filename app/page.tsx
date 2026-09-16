@@ -48,9 +48,6 @@ export default async function Home() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft-gray">
             Independent reviews, comparisons and insights for smarter product decisions.
           </p>
-          <div className="mt-10">
-            <CtaLink href="/reviews">Explore Reviews →</CtaLink>
-          </div>
         </div>
         <div className="hidden md:flex md:justify-end">
           <div className="w-full">
