@@ -49,13 +49,6 @@ export function MobileNav() {
               </Link>
             ))}
           </nav>
-          <Link
-            href="/reviews"
-            onClick={() => setOpen(false)}
-            className="mt-6 inline-flex items-center gap-2 rounded-md border border-navy px-6 py-3 text-sm font-medium text-navy"
-          >
-            Explore Reviews →
-          </Link>
         </div>
       )}
     </div>
