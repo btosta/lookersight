@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { CtaLink } from "./button";
 import { MobileNav } from "./mobile-nav";
 import { SearchBar } from "./search-bar";
 import { NAV_LINKS } from "./nav-links";
@@ -25,11 +24,6 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <SearchBar />
-          <div className="hidden md:block">
-            <CtaLink href="/reviews" variant="outline-light">
-              Explore Reviews →
-            </CtaLink>
-          </div>
           <MobileNav />
         </div>
       </div>
