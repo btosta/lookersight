@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Script from "next/script";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -507,5 +508,30 @@ export default async function ArticlePage({
   const article = await getArticle(slug);
   if (!article) notFound();
 
-  return article.body ? <ListicleArticle article={article} /> : <SimpleArticle article={article} />;
+  return (
+    <>
+      {article.body ? <ListicleArticle article={article} /> : <SimpleArticle article={article} />}
+      {slug === "best-weight-loss-supplements-2026" && (
+        // Google Ads conversion tracking for this article's own affiliate CTAs, scoped to this
+        // page only. Two fixes to the original snippet, both silent zero-conversion failure
+        // modes: (1) strategy="afterInteractive" already guarantees the DOM is ready by the
+        // time this runs, so it isn't wrapped in a DOMContentLoaded listener -- that event has
+        // already fired by then, and a listener added after the fact never runs. (2) the
+        // Ratoeira ad tag (see the raads-hub.com script in the root layout) rewrites every
+        // internal href to an absolute URL with a tracking query string before this runs, so
+        // an href^="/go/" prefix match finds nothing -- switched to href*="/go/" so it still
+        // matches "https://.../go/slug?src=...".
+        <Script id="best-weight-loss-2026-go-conversion" strategy="afterInteractive">
+          {`
+            var botoesComprar = document.querySelectorAll('a[href*="/go/"]');
+            botoesComprar.forEach(function(botao) {
+              botao.addEventListener('click', function() {
+                gtag('event', 'conversion', {'send_to': 'AW-11564680413/fY8mCNnLl_ocEN2JvIor'});
+              });
+            });
+          `}
+        </Script>
+      )}
+    </>
+  );
 }
