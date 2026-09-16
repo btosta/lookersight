@@ -101,6 +101,38 @@ function linkifyText(text: string): ReactNode {
   });
 }
 
+const GUARANTEE_RE = /guarantee|money-back/i;
+
+/** Shallow, structural text for a section -- its heading and (for list-like sections) its
+ * items -- used only to detect what a section is "about" for anchor-id assignment. Deep prose
+ * bodies are deliberately excluded so an incidental word in a paragraph doesn't misclassify
+ * the section. */
+function sectionHeadingAndItemsText(section: ArticleSection): string {
+  const parts: string[] = [];
+  if (section.heading) parts.push(section.heading);
+  if (section.type === "list") parts.push(...section.items);
+  if (section.type === "checklist") {
+    for (const item of section.items) parts.push(item.label, item.description);
+  }
+  return parts.join(" ");
+}
+
+/** Anchor ids for in-page deep links: the comparison/top-picks table, the FAQ, and the first
+ * section that's actually about guarantees or money-back terms (by heading/items, not just an
+ * incidental mention in a paragraph) -- so each id lands on exactly one section. */
+function sectionAnchorIds(sections: ArticleSection[]): (string | undefined)[] {
+  let guaranteeAssigned = false;
+  return sections.map((section) => {
+    if (section.type === "product_comparison_table") return "top-picks";
+    if (section.type === "faq") return "faq";
+    if (!guaranteeAssigned && GUARANTEE_RE.test(sectionHeadingAndItemsText(section))) {
+      guaranteeAssigned = true;
+      return "guarantee";
+    }
+    return undefined;
+  });
+}
+
 function renderParagraphs(text: string) {
   return text
     .split(/\n\s*\n/)
@@ -117,15 +149,17 @@ function Section({
   section,
   productNames,
   articleTitles,
+  id,
 }: {
   section: ArticleSection;
   productNames: Map<string, string>;
   articleTitles: Map<string, string>;
+  id?: string;
 }) {
   switch (section.type) {
     case "prose":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {renderParagraphs(section.body)}
         </section>
@@ -133,7 +167,7 @@ function Section({
 
     case "list":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {section.intro && renderParagraphs(section.intro)}
           <ul className={LIST}>
@@ -147,7 +181,7 @@ function Section({
 
     case "checklist":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {section.intro && <p className={BODY_P}>{section.intro}</p>}
           <div className="mt-3 space-y-3">
@@ -181,7 +215,7 @@ function Section({
 
     case "product_comparison_table":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-sm">
@@ -229,7 +263,7 @@ function Section({
       const columnProducts = section.columns.map((col) => PRODUCT_LINKS.find((p) => p.name === col));
       const showPriceCtas = /price/i.test(section.heading ?? "") && columnProducts.every(Boolean);
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           {section.intro && <p className={BODY_P}>{section.intro}</p>}
           <div className="mt-4 overflow-x-auto">
@@ -277,7 +311,7 @@ function Section({
 
     case "ranked_entries":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <div className="mt-4 divide-y divide-sand">
             {section.entries.map((entry, i) => {
@@ -313,7 +347,7 @@ function Section({
 
     case "faq":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <div className="mt-3 divide-y divide-sand">
             {section.items.map((item, i) => (
@@ -328,7 +362,7 @@ function Section({
 
     case "sources":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <ul className="mt-3 space-y-1.5 text-sm text-soft-gray">
             {section.items.map((source, i) => (
@@ -348,7 +382,7 @@ function Section({
 
     case "related_products":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <ul className="mt-3 space-y-2 text-base text-charcoal">
             {section.items.map((rel) => {
@@ -369,7 +403,7 @@ function Section({
 
     case "related_articles":
       return (
-        <section className={SECTION}>
+        <section className={SECTION} id={id}>
           {section.heading && <h2 className={H2}>{section.heading}</h2>}
           <ul className="mt-3 space-y-2 text-base">
             {section.items.map((rel) => {
@@ -403,6 +437,7 @@ async function ListicleArticle({ article }: { article: Article }) {
     getProducts([...productSlugs]),
     getArticles([...articleSlugs]),
   ]);
+  const sectionIds = sectionAnchorIds(sections);
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
@@ -431,7 +466,13 @@ async function ListicleArticle({ article }: { article: Article }) {
       )}
 
       {sections.map((section, i) => (
-        <Section key={i} section={section} productNames={productNames} articleTitles={articleTitles} />
+        <Section
+          key={i}
+          section={section}
+          productNames={productNames}
+          articleTitles={articleTitles}
+          id={sectionIds[i]}
+        />
       ))}
     </article>
   );
