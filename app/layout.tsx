@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import Script from "next/script";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { CookieConsentBanner } from "@/components/cookie-consent/CookieConsentBanner";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -42,6 +43,24 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${editorialSerif.variable} h-full antialiased`}
     >
       <head>
+        {GA_MEASUREMENT_ID && (
+          // Google Consent Mode v2 default -- must run before gtag.js loads/configures (hence
+          // a plain inline <head> script, not next/script) so every tag that respects Consent
+          // Mode sees "denied" as the baseline until the visitor chooses, or until
+          // CookieConsentBanner reissues their stored choice on mount.
+          <script id="consent-default">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('consent', 'default', {
+                'analytics_storage': 'denied',
+                'ad_storage': 'denied',
+                'ad_user_data': 'denied',
+                'ad_personalization': 'denied'
+              });
+            `}
+          </script>
+        )}
         {/* Rendered as a plain tag (not next/script) so it's present in the initial
          * server-rendered HTML -- afterInteractive scripts are injected client-side after
          * hydration and never appear in the raw markup that the ad network's tag verifier reads. */}
@@ -73,6 +92,7 @@ export default function RootLayout({
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <CookieConsentBanner />
       </body>
     </html>
   );
