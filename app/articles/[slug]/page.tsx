@@ -191,7 +191,7 @@ function Section({
                   <th className={TH}>LookerSight Score</th>
                   <th className={TH}>Best For</th>
                   <th className={TH}>Guarantee</th>
-                  <th className={TH}>Starting Price</th>
+                  <th className={TH}>Price</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,7 +208,11 @@ function Section({
                       <td className={TD}>{row.score.toFixed(1)}</td>
                       <td className={TD}>{row.best_for}</td>
                       <td className={TD}>{row.guarantee}</td>
-                      <td className={TD}>{row.starting_price}</td>
+                      <td className={TD}>
+                        <a href={`/go/${row.slug}`} rel="nofollow sponsored" target="_blank" className={LINK_CLASS}>
+                          {row.starting_price} ↗
+                        </a>
+                      </td>
                     </tr>
                   );
                 })}
