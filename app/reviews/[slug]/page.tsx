@@ -184,7 +184,7 @@ function PricingTable({ product }: { product: Product }) {
         </div>
       )}
 
-      <a href={`/go/${product.slug}`} rel="nofollow sponsored" className={CTA_CLASS}>
+      <a href={`/go/${product.slug}`} rel="nofollow sponsored" target="_blank" className={CTA_CLASS}>
         Get {product.name} Today
       </a>
 
@@ -316,7 +316,7 @@ function SimpleReview({ product }: { product: Product }) {
       )}
 
       {!(product.pricing?.length > 0) && (
-        <a href={`/go/${product.slug}`} rel="nofollow sponsored" className={CTA_CLASS}>
+        <a href={`/go/${product.slug}`} rel="nofollow sponsored" target="_blank" className={CTA_CLASS}>
           Get {product.name} Today
         </a>
       )}

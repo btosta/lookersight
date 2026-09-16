@@ -28,7 +28,7 @@ export function linkify(text: string, href: string, linkClassName: string = LINK
   return parts.map((part, i) => {
     if (/^official website$/i.test(part)) {
       return (
-        <a key={i} href={href} rel="nofollow sponsored" className={linkClassName}>
+        <a key={i} href={href} rel="nofollow sponsored" target="_blank" className={linkClassName}>
           {part}
         </a>
       );

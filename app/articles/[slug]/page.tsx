@@ -164,7 +164,7 @@ function Section({
                       <a href={`/reviews/${productMatch.slug}`} className={LINK_CLASS}>
                         Read full review →
                       </a>
-                      <a href={`/go/${productMatch.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                      <a href={`/go/${productMatch.slug}`} rel="nofollow sponsored" target="_blank" className={LINK_CLASS}>
                         Visit Official Website ↗
                       </a>
                     </p>
@@ -256,7 +256,7 @@ function Section({
                     <td className={TD}></td>
                     {columnProducts.map((p, i) => (
                       <td key={i} className={`${TD} pt-3`}>
-                        <a href={`/go/${p!.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                        <a href={`/go/${p!.slug}`} rel="nofollow sponsored" target="_blank" className={LINK_CLASS}>
                           Check current price →
                         </a>
                       </td>
@@ -296,7 +296,7 @@ function Section({
                     <a href={`/reviews/${entry.slug}`} className={LINK_CLASS}>
                       Read our full {name} review →
                     </a>
-                    <a href={`/go/${entry.slug}`} rel="nofollow sponsored" className={LINK_CLASS}>
+                    <a href={`/go/${entry.slug}`} rel="nofollow sponsored" target="_blank" className={LINK_CLASS}>
                       Visit Official Website ↗
                     </a>
                   </p>

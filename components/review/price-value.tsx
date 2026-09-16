@@ -83,6 +83,7 @@ export function PriceValue({ product }: { product: Product }) {
         <a
           href={officialLink}
           rel="nofollow sponsored"
+          target="_blank"
           className="inline-flex items-center gap-2 rounded-md bg-navy px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-charcoal"
         >
           Check Current Price →

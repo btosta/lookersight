@@ -56,6 +56,7 @@ export function Verdict({ product }: { product: Product }) {
           <a
             href={officialLink}
             rel="nofollow sponsored"
+            target="_blank"
             className="inline-flex items-center gap-2 rounded-md bg-off-white px-6 py-3 text-sm font-medium text-navy transition-colors hover:bg-white"
           >
             Visit Official Website →

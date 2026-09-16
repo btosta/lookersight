@@ -4,6 +4,7 @@ export function ReviewCTA({ slug, children }: { slug: string; children: React.Re
       <a
         href={`/go/${slug}`}
         rel="nofollow sponsored"
+        target="_blank"
         className="inline-flex items-center gap-2 rounded-md border border-navy px-6 py-3 text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-white"
       >
         {children}
