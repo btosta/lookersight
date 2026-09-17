@@ -122,7 +122,7 @@ export type Product = {
   category?: Category | null;
 };
 
-export type ArticleType = "article" | "review" | "listicle" | "guide" | "news";
+export type ArticleType = "article" | "review" | "listicle" | "guide" | "news" | "comparison";
 export type ArticleStatus = "draft" | "published";
 
 export type ComparisonRow = {
