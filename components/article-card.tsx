@@ -43,7 +43,7 @@ export function ArticleCard({
         </h3>
         {article.excerpt && <p className="text-sm leading-relaxed text-soft-gray">{article.excerpt}</p>}
         <p className={`text-sm font-medium text-navy group-hover:underline ${compact ? "mt-1" : "mt-auto pt-2"}`}>
-          Read article →
+          {article.article_type === "comparison" ? "Read comparison →" : "Read article →"}
         </p>
       </div>
     </Link>
