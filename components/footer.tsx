@@ -7,7 +7,7 @@ const COLUMNS = [
     links: [
       { href: "/reviews", label: "Reviews" },
       { href: "/articles", label: "Articles" },
-      { href: "/articles/ikaria-vs-nagano-tonic", label: "Comparisons" },
+      { href: "/comparisons", label: "Comparisons" },
       { href: "/categories", label: "Categories" },
     ],
   },
