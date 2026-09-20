@@ -22,7 +22,11 @@ export function ProductCard({
     >
       {product.image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={product.image_url} alt={product.name} className={`${imageAspect} w-full object-cover`} />
+        <img
+          src={product.image_url}
+          alt={product.name}
+          className={`${imageAspect} w-full object-cover mix-blend-multiply`}
+        />
       ) : (
         <ImagePlaceholder className={`${imageAspect} w-full`} />
       )}
