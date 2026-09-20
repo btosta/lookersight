@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PRODUCT_LINKS } from "@/lib/product-links";
+import { EmailCaptureForm } from "@/components/email-capture/EmailCaptureForm";
 import type { Article, ArticleSection } from "@/lib/types";
 
 async function getArticle(slug: string) {
@@ -475,6 +476,16 @@ async function ListicleArticle({ article }: { article: Article }) {
           id={sectionIds[i]}
         />
       ))}
+
+      <div className="mt-14">
+        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">Get Our Free Guide</p>
+        <p className="mt-2 text-base leading-relaxed text-soft-gray">
+          The 5 Weight Loss Supplements We&rsquo;d Actually Buy — and why we&rsquo;d skip the rest.
+        </p>
+        <div className="mt-4">
+          <EmailCaptureForm variant="inline" />
+        </div>
+      </div>
     </article>
   );
 }
@@ -495,6 +506,16 @@ function SimpleArticle({ article }: { article: Article }) {
       {article.content && (
         <div className="mt-6 whitespace-pre-wrap text-base leading-relaxed text-charcoal">{article.content}</div>
       )}
+
+      <div className="mt-14">
+        <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">Get Our Free Guide</p>
+        <p className="mt-2 text-base leading-relaxed text-soft-gray">
+          The 5 Weight Loss Supplements We&rsquo;d Actually Buy — and why we&rsquo;d skip the rest.
+        </p>
+        <div className="mt-4">
+          <EmailCaptureForm variant="inline" />
+        </div>
+      </div>
     </article>
   );
 }

@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { CookieConsentBanner } from "@/components/cookie-consent/CookieConsentBanner";
+import { EmailCapturePopup } from "@/components/email-capture/EmailCapturePopup";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -98,6 +99,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <CookieConsentBanner />
+        <EmailCapturePopup />
       </body>
     </html>
   );
