@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import type { Ingredient, PricingTier, Product } from "@/lib/types";
@@ -333,5 +334,39 @@ export default async function ProductReviewPage({
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  return product.editorial ? <RichReview product={product} /> : <SimpleReview product={product} />;
+  return (
+    <>
+      {product.editorial ? <RichReview product={product} /> : <SimpleReview product={product} />}
+      {slug === "glp-1-plus" && (
+        <>
+          <Script id="glp-1-plus-clarity" strategy="afterInteractive">
+            {`
+              (function(c,l,a,r,i,t,y){
+                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "ylamadprx4");
+            `}
+          </Script>
+          {/* Google Ads conversion tracking for this review's own affiliate CTAs, scoped to
+           * this page only. Same two fixes as the best-weight-loss-supplements-2026 article
+           * script: no DOMContentLoaded wrapper (afterInteractive already guarantees the DOM
+           * is ready, and that event has already fired by the time this runs), and
+           * href*="/go/" instead of href^="/go/" since the Ratoeira ad tag (loaded sitewide
+           * in the root layout) rewrites internal hrefs to absolute URLs with a tracking
+           * query string before this runs. */}
+          <Script id="glp-1-plus-go-conversion" strategy="afterInteractive">
+            {`
+              var botoesComprar = document.querySelectorAll('a[href*="/go/"]');
+              botoesComprar.forEach(function(botao) {
+                botao.addEventListener('click', function() {
+                  gtag('event', 'conversion', {'send_to': 'AW-11564680413/fY8mCNnLl_ocEN2JvIor'});
+                });
+              });
+            `}
+          </Script>
+        </>
+      )}
+    </>
+  );
 }
