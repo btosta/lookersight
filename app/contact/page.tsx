@@ -1,30 +1,32 @@
 import type { Metadata } from "next";
-import { SectionHeading } from "@/components/section-heading";
+import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
   title: "Contact — LookerSight",
   description: "Get in touch with the LookerSight editorial team.",
 };
 
-// Placeholder until a real inbox exists -- intentionally not a live mailto link.
-// Swap CONTACT_EMAIL for the real address and turn the span below into a
-// `<a href={`mailto:${CONTACT_EMAIL}`}>` once it's set up.
-const CONTACT_EMAIL_PENDING = true;
+const CONTACT_EMAIL = "contact@lookersight.com";
 
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
-      <SectionHeading eyebrow="Get in touch" title="Contact" />
-      <div className="mt-8 space-y-5 text-base leading-relaxed text-soft-gray">
-        <p>
-          Questions about a review, a correction to suggest, or a product you think we should look at — we&rsquo;d
-          like to hear from you.
+      <div className="text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-charcoal md:text-4xl">Get in Touch</h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-soft-gray">
+          Questions about our reviews or methodology? We&rsquo;d love to hear from you.
         </p>
-        {CONTACT_EMAIL_PENDING ? (
-          <p className="rounded-md border border-sand bg-white px-4 py-3 text-sm text-charcoal">
-            Our contact inbox is being set up. Check back shortly for a direct email address.
-          </p>
-        ) : null}
+      </div>
+
+      <div className="mt-10">
+        <ContactForm />
+      </div>
+
+      <div className="mt-10 border-t border-sand pt-6 text-center text-sm text-soft-gray">
+        <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-navy hover:underline">
+          {CONTACT_EMAIL}
+        </a>
+        <p className="mt-1.5">We typically respond within 24-48 hours</p>
       </div>
     </div>
   );
