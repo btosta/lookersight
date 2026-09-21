@@ -564,6 +564,34 @@ export default async function ArticlePage({
           </Script>
         </>
       )}
+      {slug === "5-weight-loss-supplements-wed-actually-buy" && (
+        <>
+          {/* Same conversion tracking + Clarity setup as best-weight-loss-supplements-2026
+           * above -- href*="/go/" (not ^=) because the Ratoeira ad tag in the root layout
+           * rewrites internal hrefs to absolute tracking URLs before this runs. */}
+          <Script id="top5-2026-go-conversion" strategy="afterInteractive">
+            {`
+              var links = document.querySelectorAll('a[href*="/go/"]');
+              links.forEach(function(link) {
+                link.addEventListener('click', function() {
+                  gtag('event', 'conversion', {
+                    'send_to': 'AW-11564680413/fY8mCNnLl_ocEN2JvIor'
+                  });
+                });
+              });
+            `}
+          </Script>
+          <Script id="top5-2026-clarity" strategy="afterInteractive">
+            {`
+              (function(c,l,a,r,i,t,y){
+                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "yjq5lii4gp");
+            `}
+          </Script>
+        </>
+      )}
     </>
   );
 }
