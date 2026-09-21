@@ -23,7 +23,7 @@ export default async function ArticlesIndexPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-16">
-      <SectionHeading eyebrow="Articles" title="Guides, comparisons and roundups" />
+      <SectionHeading eyebrow="Articles" title="Guides & Roundups" />
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {articles?.map((article) => (
           <ArticleCard key={article.id} article={article} size="large" />

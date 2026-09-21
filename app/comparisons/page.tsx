@@ -53,7 +53,7 @@ export default async function ComparisonsIndexPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-16">
-      <SectionHeading title="Comparisons" />
+      <SectionHeading eyebrow="Comparisons" title="Comparisons" />
       <p className="mt-2 text-base text-soft-gray">Side-by-side breakdowns to help you choose</p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {comparisons?.map((article) => <ComparisonCard key={article.id} article={article} />)}
