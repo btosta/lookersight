@@ -15,6 +15,7 @@ export default async function ArticlesIndexPage() {
     .from("articles")
     .select("*")
     .eq("status", "published")
+    .neq("article_type", "comparison")
     .order("published_at", { ascending: false })
     .returns<Article[]>();
 
