@@ -245,7 +245,12 @@ function Section({
                       <td className={TD}>{row.best_for}</td>
                       <td className={TD}>{row.guarantee}</td>
                       <td className={TD}>
-                        <a href={`/go/${row.slug}`} rel="nofollow sponsored" target="_blank" className={LINK_CLASS}>
+                        <a
+                          href={`/go/${row.slug}`}
+                          rel="nofollow sponsored"
+                          target="_blank"
+                          className={`${LINK_CLASS} whitespace-nowrap`}
+                        >
                           {row.starting_price} ↗
                         </a>
                       </td>
