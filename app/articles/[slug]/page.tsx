@@ -67,17 +67,43 @@ const TD = "py-2.5 pr-4 text-charcoal";
  * and every LookerSight product name -- so cross-references in editorial copy (prose,
  * lists, checklists, FAQ answers, source labels) link out without the data having to spell
  * out markup. PubMed mentions link the quoted search term to a real PubMed search; product
- * names link to that product's review. */
+ * names link to that product's review. Also renders inline markdown -- [label](url) links
+ * (external ones open in a new tab as nofollow/sponsored), **bold** and *italic* -- so
+ * affiliate and internal links can live in the article data as plain text. */
 function linkifyText(text: string): ReactNode {
   const namePattern = [...PRODUCT_LINKS]
     .sort((a, b) => b.name.length - a.name.length)
     .map((p) => p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("|");
   const pubmedPattern = String.raw`PubMed(?: search)?:\s*"[^"]+"`;
-  const pattern = new RegExp(`(${pubmedPattern}|${namePattern})`, "i");
+  const markdownPattern = String.raw`\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*`;
+  const pattern = new RegExp(`(${markdownPattern}|${pubmedPattern}|${namePattern})`, "i");
   const parts = text.split(pattern);
   if (parts.length === 1) return text;
   return parts.map((part, i) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (linkMatch) {
+      const [, label, url] = linkMatch;
+      return /^https?:\/\//i.test(url) ? (
+        <a key={i} href={url} className={LINK_CLASS} target="_blank" rel="nofollow sponsored noopener noreferrer">
+          {label}
+        </a>
+      ) : (
+        <a key={i} href={url} className={LINK_CLASS}>
+          {label}
+        </a>
+      );
+    }
+    const boldMatch = part.match(/^\*\*([^*]+)\*\*$/);
+    if (boldMatch) {
+      return (
+        <strong key={i} className="font-semibold">
+          {linkifyText(boldMatch[1])}
+        </strong>
+      );
+    }
+    const italicMatch = part.match(/^\*([^*\n]+)\*$/);
+    if (italicMatch) return <em key={i}>{linkifyText(italicMatch[1])}</em>;
     const pubmedMatch = part.match(/^(PubMed(?: search)?:\s*)"([^"]+)"$/i);
     if (pubmedMatch) {
       const [, prefix, term] = pubmedMatch;
@@ -277,7 +303,7 @@ function Section({
             <table className="w-full min-w-[480px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-sand">
-                  <th className={TH}></th>
+                  <th className={`${TH} sticky left-0 bg-off-white`}></th>
                   {section.columns.map((col) => (
                     <th key={col} className={TH}>
                       {linkifyText(col)}
@@ -288,7 +314,7 @@ function Section({
               <tbody>
                 {section.rows.map((row) => (
                   <tr key={row.attribute} className="border-b border-sand/70">
-                    <td className={`${TD} font-medium`}>{linkifyText(row.attribute)}</td>
+                    <td className={`${TD} sticky left-0 bg-off-white font-medium`}>{linkifyText(row.attribute)}</td>
                     {row.values.map((v, i) => (
                       <td key={i} className={TD}>
                         {linkifyText(v)}
