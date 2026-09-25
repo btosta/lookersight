@@ -73,10 +73,12 @@ export function EvidenceSection({ product }: { product: Product }) {
         <div className="mt-8 border-t border-white/15 pt-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-dusty-blue">What this means</p>
           <p className="mt-3 text-base leading-relaxed text-white/90">{conclusion}</p>
-          <p className="mt-4 font-serif text-lg italic leading-relaxed text-dusty-blue">
-            The important question isn&rsquo;t how much the formula contains. It&rsquo;s whether the ingredients
-            behind those claims are actually worth taking seriously.
-          </p>
+          {product.product_type !== "telehealth" && (
+            <p className="mt-4 font-serif text-lg italic leading-relaxed text-dusty-blue">
+              The important question isn&rsquo;t how much the formula contains. It&rsquo;s whether the ingredients
+              behind those claims are actually worth taking seriously.
+            </p>
+          )}
         </div>
       </div>
     </section>

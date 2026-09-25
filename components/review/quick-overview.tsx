@@ -9,7 +9,7 @@ export function QuickOverview({ product }: { product: Product }) {
   const blocks: { label: string; value: string; emphasis?: boolean }[] = [];
   if (product.category) blocks.push({ label: "Category", value: product.category.name });
   if (e.form) blocks.push({ label: "Format", value: e.form });
-  if (supplyDays) blocks.push({ label: "Servings", value: `${supplyDays}-day supply per bottle` });
+  if (supplyDays && product.product_type !== "telehealth") blocks.push({ label: "Servings", value: `${supplyDays}-day supply per bottle` });
   if (e.key_ingredients_summary) blocks.push({ label: "Key Ingredients", value: e.key_ingredients_summary });
   if (e.score_overall != null) blocks.push({ label: "Our Score", value: `${e.score_overall.toFixed(1)} / 10`, emphasis: true });
   if (e.verdict_label) blocks.push({ label: "Verdict", value: e.verdict_label, emphasis: true });

@@ -101,6 +101,7 @@ function IngredientBlocks({ ingredients }: { ingredients: Ingredient[] }) {
 }
 
 export function IngredientAnalysis({ product }: { product: Product }) {
+  if (product.product_type === "telehealth") return null;
   if (!product.ingredients || product.ingredients.length === 0) return null;
   const labelImage = product.label_image_url;
 

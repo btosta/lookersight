@@ -52,7 +52,7 @@ export function Verdict({ product }: { product: Product }) {
           )}
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <a
             href={officialLink}
             rel="nofollow sponsored"
@@ -61,10 +61,20 @@ export function Verdict({ product }: { product: Product }) {
           >
             Visit Official Website →
           </a>
-          <p className="mt-3 text-xs text-white/60">
-            Check the current price and availability on the official product page.
-          </p>
+          {product.cta_url_secondary && product.cta_text_secondary && (
+            <a
+              href={product.cta_url_secondary}
+              rel="nofollow sponsored"
+              target="_blank"
+              className="inline-flex items-center gap-2 rounded-md border border-white/25 px-6 py-3 text-sm font-medium text-white/80 transition-colors hover:border-white/50 hover:text-white"
+            >
+              {product.cta_text_secondary}
+            </a>
+          )}
         </div>
+        <p className="mt-3 text-xs text-white/60">
+          Check the current price and availability on the official product page.
+        </p>
       </div>
     </ReviewSection>
   );

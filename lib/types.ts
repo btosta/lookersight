@@ -24,6 +24,12 @@ export type FaqItem = { question: string; answer: string };
 
 export type SourceRef = { label: string; url?: string };
 
+export type SubscriptionPlan = { plan: string; price: string; notes?: string };
+
+/** Flexible row for competitor comparison tables. First key is always "competitor"; remaining
+ * keys are column headers derived from the data (e.g. "price", "legit_certified"). */
+export type CompetitorRow = { competitor: string; [key: string]: string };
+
 export type RelatedProduct = { slug: string; reason: string };
 
 export type CustomerFeedback = {
@@ -115,6 +121,13 @@ export type Product = {
   seo_description: string | null;
 
   editorial: Editorial | null;
+
+  product_type: string | null;
+  subscription_plans: SubscriptionPlan[] | null;
+  competitor_comparison: CompetitorRow[] | null;
+  cta_url_secondary: string | null;
+  cta_text_secondary: string | null;
+  who_its_for: string | null;
 
   created_at: string;
   updated_at: string;
