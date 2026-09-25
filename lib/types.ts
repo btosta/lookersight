@@ -187,7 +187,16 @@ export type ArticleSection =
   | { type: "faq"; heading?: string; items: FaqItem[] }
   | { type: "sources"; heading?: string; items: SourceRef[] }
   | { type: "related_products"; heading?: string; items: RelatedProduct[] }
-  | { type: "related_articles"; heading?: string; items: RelatedArticle[] };
+  | { type: "related_articles"; heading?: string; items: RelatedArticle[] }
+  | {
+      type: "two_col_compare";
+      heading?: string;
+      intro?: string;
+      left_heading: string;
+      right_heading: string;
+      rows: { left: string; right?: string }[];
+      note?: string;
+    };
 
 /**
  * Structured content for richer article types (listicles, comparison roundups, guides).

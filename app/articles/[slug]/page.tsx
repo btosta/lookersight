@@ -453,6 +453,33 @@ function Section({
           </ul>
         </section>
       );
+
+    case "two_col_compare":
+      return (
+        <section className={SECTION} id={id}>
+          {section.heading && <h2 className={H2}>{section.heading}</h2>}
+          {section.intro && <p className={BODY_P}>{linkifyText(section.intro)}</p>}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-sand">
+                  <th className="py-2.5 pr-4 text-left font-semibold text-emerald-700">{section.left_heading}</th>
+                  <th className="py-2.5 text-left font-semibold text-red-600">{section.right_heading}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {section.rows.map((row, i) => (
+                  <tr key={i} className="border-b border-sand/70">
+                    <td className="py-2.5 pr-4 align-top text-charcoal">{row.left ? linkifyText(row.left) : null}</td>
+                    <td className="py-2.5 align-top text-charcoal">{row.right ? linkifyText(row.right) : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {section.note && <div className="mt-4 text-sm text-soft-gray">{renderParagraphs(section.note)}</div>}
+        </section>
+      );
   }
 }
 
