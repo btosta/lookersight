@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/types";
-import { ReviewSection, SectionTitle } from "./primitives";
+import { LINK_CLASS, ReviewSection, SectionTitle } from "./primitives";
 
 export function WhoIsThisFor({ product }: { product: Product }) {
   if (!product.who_its_for) return null;
@@ -47,6 +47,25 @@ export function SubscriptionPlansTable({ product }: { product: Product }) {
           Check Current Pricing →
         </a>
       </div>
+    </ReviewSection>
+  );
+}
+
+export function RelatedReadingSection({ product }: { product: Product }) {
+  const articles = product.editorial?.related_articles;
+  if (!articles || articles.length === 0) return null;
+  return (
+    <ReviewSection width="prose" tint>
+      <SectionTitle>Related Reading</SectionTitle>
+      <ul className="mt-6 space-y-3">
+        {articles.map((a) => (
+          <li key={a.slug}>
+            <a href={`/articles/${a.slug}`} className={LINK_CLASS}>
+              {a.label ?? a.slug} →
+            </a>
+          </li>
+        ))}
+      </ul>
     </ReviewSection>
   );
 }

@@ -37,53 +37,67 @@ export function ReviewScore({
 export function ReviewHero({ product }: { product: Product }) {
   const e = product.editorial!;
   const intro = e.overview ? splitParagraphs(e.overview)[0] : null;
+  const isTelehealth = product.product_type === "telehealth";
 
   return (
-    <section className="mx-auto max-w-5xl px-6 pb-6 pt-12 md:pb-8 md:pt-14">
-      <div className="grid gap-10 md:grid-cols-2 md:items-center md:gap-12">
-        <div>
-          {product.category && (
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-soft-gray">{product.category.name}</p>
-          )}
-          <Eyebrow>In-Depth Review</Eyebrow>
-          <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-[2rem]">
-            {e.review_title ?? `${product.name} Review: Does It Deliver?`}
-          </h1>
-          {intro && <p className="mt-5 text-lg leading-relaxed text-soft-gray">{intro}</p>}
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft-gray">
-            <span>Written by LookerSight Editorial Team</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              Updated{" "}
-              {new Date(product.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-            </span>
-          </div>
-          <p className="mt-3 text-xs italic leading-relaxed text-soft-gray">
-            LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
-            extra cost to you.
-          </p>
-        </div>
-
-        <div>
-          {product.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.image_url}
-              alt={product.name}
-              className="aspect-[4/5] w-full rounded-2xl object-contain bg-white border border-sand"
-            />
-          ) : (
-            <ImagePlaceholder className="aspect-[4/5] w-full rounded-2xl border border-sand" />
-          )}
-        </div>
-      </div>
-
-      {e.score_overall != null && (
-        <div className="mt-10 md:mt-12">
-          <ReviewScore overall={e.score_overall} breakdown={e.score_breakdown} verdictLabel={e.verdict_label} />
-        </div>
+    <section>
+      {isTelehealth && product.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={product.image_url}
+          alt="AbundRX compounded semaglutide and tirzepatide vials"
+          className="h-64 w-full object-cover md:h-80"
+        />
       )}
+
+      <div className="mx-auto max-w-5xl px-6 pb-6 pt-10 md:pb-8 md:pt-12">
+        <div className={`grid gap-10 ${isTelehealth ? "" : "md:grid-cols-2 md:items-center md:gap-12"}`}>
+          <div>
+            {product.category && (
+              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-soft-gray">{product.category.name}</p>
+            )}
+            <Eyebrow>In-Depth Review</Eyebrow>
+            <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-[2rem]">
+              {e.review_title ?? `${product.name} Review: Does It Deliver?`}
+            </h1>
+            {intro && <p className="mt-5 text-lg leading-relaxed text-soft-gray">{intro}</p>}
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft-gray">
+              <span>Written by LookerSight Editorial Team</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated{" "}
+                {new Date(product.updated_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+              </span>
+            </div>
+            <p className="mt-3 text-xs italic leading-relaxed text-soft-gray">
+              LookerSight is reader-supported. We may earn a commission when you buy through links on our site, at no
+              extra cost to you.
+            </p>
+          </div>
+
+          {!isTelehealth && (
+            <div>
+              {product.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={product.image_url}
+                  alt={product.name}
+                  className="aspect-[4/5] w-full rounded-2xl object-contain bg-white border border-sand"
+                />
+              ) : (
+                <ImagePlaceholder className="aspect-[4/5] w-full rounded-2xl border border-sand" />
+              )}
+            </div>
+          )}
+        </div>
+
+        {e.score_overall != null && (
+          <div className="mt-10 md:mt-12">
+            <ReviewScore overall={e.score_overall} breakdown={e.score_breakdown} verdictLabel={e.verdict_label} />
+          </div>
+        )}
+      </div>
     </section>
   );
 }

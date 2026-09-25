@@ -13,6 +13,7 @@ for (const line of readFileSync(".env.local", "utf8").split("\n")) {
 
 const fields = {
   product_type: "telehealth",
+  image_url: "/images/reviews/abundrx-hero.webp",
   subscription_plans: [
     { plan: "Semaglutide", price: "$99/month", notes: "Once-weekly, GLP-1 pathway" },
     { plan: "Tirzepatide", price: "$149/month", notes: "Once-weekly, GLP-1 + GIP dual pathway" },

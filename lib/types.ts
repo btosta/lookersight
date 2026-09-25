@@ -66,6 +66,7 @@ export type Editorial = {
   faq?: FaqItem[];
   sources?: SourceRef[];
   related_products?: RelatedProduct[];
+  related_articles?: RelatedArticle[];
 };
 
 export type Category = {

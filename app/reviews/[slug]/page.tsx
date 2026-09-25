@@ -15,7 +15,7 @@ import { FAQAccordion } from "@/components/review/faq";
 import { Sources } from "@/components/review/sources";
 import { RelatedProducts, RelatedArticlesSection } from "@/components/review/related";
 import { ReviewCTA } from "@/components/review/cta";
-import { WhoIsThisFor, SubscriptionPlansTable, CompetitorComparisonTable } from "@/components/review/telehealth";
+import { WhoIsThisFor, SubscriptionPlansTable, CompetitorComparisonTable, RelatedReadingSection } from "@/components/review/telehealth";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
@@ -253,6 +253,7 @@ function RichReview({ product }: { product: Product }) {
       <PriceValue product={product} />
       <SubscriptionPlansTable product={product} />
       <CompetitorComparisonTable product={product} />
+      <RelatedReadingSection product={product} />
       <Verdict product={product} />
       <FAQAccordion product={product} />
       <Sources product={product} />
