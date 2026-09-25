@@ -196,7 +196,13 @@ export type ArticleSection =
       right_heading: string;
       rows: { left: string; right?: string }[];
       note?: string;
-    };
+    }
+  | {
+      type: "cta_links";
+      heading?: string;
+      links: { label: string; href: string }[];
+    }
+  | { type: "disclaimer"; heading?: string; body: string };
 
 /**
  * Structured content for richer article types (listicles, comparison roundups, guides).

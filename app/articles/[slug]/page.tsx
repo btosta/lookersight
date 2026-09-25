@@ -480,6 +480,31 @@ function Section({
           {section.note && <div className="mt-4 text-sm text-soft-gray">{renderParagraphs(section.note)}</div>}
         </section>
       );
+
+    case "cta_links":
+      return (
+        <section className={SECTION} id={id}>
+          {section.heading && (
+            <p className="text-base font-medium text-charcoal">{section.heading}</p>
+          )}
+          <div className="mt-2 space-y-2">
+            {section.links.map((link, i) => (
+              <p key={i}>
+                <a href={link.href} className={LINK_CLASS}>
+                  {link.label}
+                </a>
+              </p>
+            ))}
+          </div>
+        </section>
+      );
+
+    case "disclaimer":
+      return (
+        <section className="mt-10 border-t border-sand pt-6" id={id}>
+          <p className="text-sm italic leading-relaxed text-soft-gray">{linkifyText(section.body)}</p>
+        </section>
+      );
   }
 }
 
